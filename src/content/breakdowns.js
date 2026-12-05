@@ -7,6 +7,31 @@
 
 export const breakdowns = [
   {
+    slug: "production-update-the-build-out", title: "Production update: building the whole world again, one pass at a time", publishedAt: "2026-12-04", category: "Production update",
+    summary: "Episode 18 is waiting while every set, character, outfit and card from the first seventeen episodes is rebuilt in a new way. Here is where it stands, and why it is worth the wait.",
+    image: "/images/show/build-out/cloister-hero.jpg", imageAlt: "The Cloister, rebuilt: the front at golden hour",
+    body: [
+      "The next episode is late, on purpose. In early December the show found a new way to be made, and the first thing built that way looked good enough that Mook made the call: before Episode 18, build everything the first seventeen episodes imagined this way. Every set and prop, the whole cast, every outfit from Get Ready With Me, every HALO card. His words: “all these little amazing details and attention are very much worth the effort.”",
+      { h: "The handle" },
+      "Until now a scene in the show was its geometry: faces and shapes, drawn flat. The new way keeps the show’s own small data file, the .geo, but treats it as a handle. The handle is drawn out by small node trees into millions of soft points, called splats, and lit in Blender’s Cycles renderer with real light: sun, sky, lamps, bounce. Every part of a set is told what it is made of (wood with grain, brass, glass, brick, a knit blanket, a tufted rug) and that decides how it is drawn.",
+      { img: "/images/show/build-out/cast-lineup.jpg", alt: "The cast line-up, drawn the new way" },
+      { h: "The Cloister, in ten passes" },
+      "The first full set is the Cloister, from the outside. It was built in ten passes. Each pass rendered the set from fifteen cameras, looked at every frame, ran a four-part critique (composition, lived-in detail, does-this-make-sense, light and colour), and then built the fixes. The early passes were about shape and light. The late ones were about life: a blanket heap and pillows on the roof, puddles and moss, a hammock, laundry and a windsock all leaning in the same breeze, a cable running through the hedge, mown stripes in the lawn, a lamp pool on the stepping stones by the east door. Mook on pass ten: “Every thing looks amazing!”",
+      { img: "/images/show/build-out/cloister-front.jpg", alt: "The Cloister: the front steps and the forecourt" },
+      { img: "/images/show/build-out/cloister-groove.jpg", alt: "The Groove, crashed into the lawn: the hubcap off, a furrow behind it, a pillow pressed against the window" },
+      { img: "/images/show/build-out/cloister-roof.jpg", alt: "The roof: the dome, the blanket heap and the open hatch" },
+      { img: "/images/show/build-out/cloister-hangar.jpg", alt: "The hangar" },
+      { img: "/images/show/build-out/cloister-back.jpg", alt: "The back of the Cloister" },
+      { h: "Mook’s room, and a telescope that works" },
+      "Mook’s bedroom was the first room drawn this way, and it holds the first working prop: a brass telescope with three real glass lenses (an objective, an erector so the picture is the right way up, and an eyepiece), about 12 times, focused by the spacing of the lenses. Cycles bends real light through the glass, so looking through the eyepiece shows the painting on his wall, magnified. Mook: it “made me so happy.”",
+      { img: "/images/show/build-out/bedroom.jpg", alt: "Mook’s bedroom" },
+      { img: "/images/show/build-out/telescope.jpg", alt: "The brass telescope" },
+      { img: "/images/show/build-out/eyepiece.jpg", alt: "Through the eyepiece: the bedroom painting, magnified down to its splats" },
+      { h: "What comes next" },
+      "The rest of the world, set by set, from a list of 296 sets and props across the first seventeen episodes. The cast, including a new Mush. Every outfit from Get Ready With Me. Every HALO card. One thing at a time, judged by eye before it moves on. Episode 18 is written and its audio is locked; it will be made in this world once it is built.",
+    ]
+  },
+  {
     slug: "get-ready-with-me", title: "Get Ready With Me: the first episode made in the new engine", publishedAt: "2026-11-17", category: "Episode breakdown", episodeId: "get-ready-with-me",
     summary: "A fashion show at the Playhouse, and the first full test ride of the show’s own runtime, with rebuilt characters, new face kits and outfits that stay on model.",
     image: "/images/show/ep-get-ready-with-me.jpg", imageAlt: "Get Ready With Me: Finley",
