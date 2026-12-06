@@ -9,8 +9,8 @@
   <meta property="og:description" content="Walk Mook through the Museum: 3D GEO_SPLAT autonomous curator + every painting drawn live by GeoV." />
   <meta property="og:image" content="https://sfdimarco.github.io/museum/poster.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="module" crossorigin src="./assets/index-BBzyn-rU.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CzrFUlrk.css">
+  <script type="module" crossorigin src="./assets/index-DFDFPCv3.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BKzsZOxG.css">
 </head>
 <body>
   <div id="canvas-container" aria-label="3D Mook Curated Museum Viewport"></div>
@@ -30,20 +30,31 @@
       <button class="hud-btn" data-preset="exterior"><b class="bit b0">🏛</b> BUILDING</button>
       <button class="hud-btn" data-preset="gallery-1"><b class="bit b8">1000</b> GEOMETRY</button>
       <button class="hud-btn active" data-preset="gallery-2"><b class="bit b4">0100</b> TOKENS</button>
+      <button class="hud-btn" data-preset="workshop"><b class="bit b5">🎨</b> WORKSHOP</button>
+      <button class="hud-btn" data-preset="halo"><b class="bit b2">🃏</b> HALO</button>
+      <button class="hud-btn" data-preset="cabin"><b class="bit b1">🏡</b> CABIN</button>
       <button class="hud-btn" data-preset="gallery-3"><b class="bit b2">0010</b> MATRIX</button>
-      <button class="hud-btn" data-preset="follow-mook"><b class="bit b1">0001</b> FOLLOW MOOK</button>
-      <button class="hud-btn geov-link" id="btn-open-portal" title="Switch to the 4-Gallery GeoV Wing"><b class="bit b0">⬡</b> GEOV WING</button>
+      <button class="hud-btn" data-preset="episodes"><b class="bit b0">🎬</b> EPISODES</button>
+      <button class="hud-btn" data-preset="follow-mook"><b class="bit b1">0001</b> FOLLOW</button>
+      <button class="hud-btn geov-link" id="btn-open-portal" title="Switch to the 4-Gallery GeoV Wing"><b class="bit b0">⬡</b> GEOV</button>
     </nav>
 
     <div class="hud-actions">
-      <button class="hud-btn view-btn" id="btn-first-person" title="V — Through Mook's Eyes">👁 THROUGH MOOK'S EYES</button>
-      <button class="hud-btn" id="btn-autobuild" title="Toggle Mook Autonomous .geo Self-Building">AUTO-BUILD: OFF</button>
-      <button class="hud-btn accent" id="btn-stewardship" title="Run Stewardship Pass">STEWARDSHIP</button>
-      <button class="hud-btn" id="btn-toggle-halo">HALO CARDS</button>
-      <button class="hud-btn" id="btn-toggle-geosplat">GEO-SPLAT</button>
-      <button class="hud-btn" id="btn-toggle-inspector">INSPECTOR</button>
-      <button class="hud-btn" id="btn-toggle-telemetry">TELEMETRY</button>
-      <button class="hud-btn" id="btn-toggle-settings">SETTINGS</button>
+      <button class="hud-btn" id="btn-mood-meter" title="Mook &amp; Mush Mood Meter — Click to cheer them on (+10 mood)!">☺ MOOK 76% · 🍄 MUSH 78%</button>
+      <button class="hud-btn accent" id="btn-studio-points" title="Visitors gift Mook Studio Points by messaging him or clicking here (+20 pts)">★ 60 PTS · +GIFT</button>
+      <button class="hud-btn" id="btn-sculpt-now" title="Sculpt a 3D GEO_SPLAT statue in Mook's Workshop (25 pts)">🗿 SCULPT (25)</button>
+      <button class="hud-btn" id="btn-paint-now" title="Paint a Rainbowbrain canvas on Mook's easel (15 pts)">🎨 PAINT (15)</button>
+      <button class="hud-btn" id="btn-paint-walls" title="Let Mook repaint the museum walls a new color">🖌 WALLS</button>
+      <button class="hud-btn" id="btn-play-halo" title="Mook &amp; Mush play a live round of HALO cards (+16 mood)">🃏 PLAY HALO</button>
+      <button class="hud-btn view-btn" id="btn-first-person" title="V — Through Mook's Eyes">👁 V-EYE</button>
+      <button class="hud-btn active" id="btn-autobuild" title="Toggle Mook &amp; Mush Autonomous Living Agency">ALIVE: ON</button>
+      <button class="hud-btn" id="btn-stewardship" title="Run Stewardship Pass" style="display:none">STEWARDSHIP</button>
+      <button class="hud-btn" id="btn-toggle-episodes">EPISODES</button>
+      <button class="hud-btn" id="btn-toggle-halo">HALO DECKS</button>
+      <button class="hud-btn" id="btn-toggle-geosplat">SPLAT</button>
+      <button class="hud-btn" id="btn-toggle-inspector">INSPECT</button>
+      <button class="hud-btn" id="btn-toggle-telemetry">LOG</button>
+      <button class="hud-btn" id="btn-toggle-settings">⚙</button>
     </div>
   </header>
 
@@ -51,6 +62,24 @@
   <div id="nav-hint">
     W A S D walk · drag to look round · V through Mook's eyes · click any pedestal to inspect
   </div>
+
+  <!-- Right Side Drawer: Season 1 Episode Exhibitions (Ep. 1–17) -->
+  <aside id="panel-episodes" class="side-panel wide hidden" aria-label="Season 1 Episode Exhibitions">
+    <div class="panel-header">
+      <h2>SEASON 1 EXHIBITIONS (EP. 1–17)</h2>
+      <div class="panel-header-actions">
+        <button class="mini-btn" id="btn-enter-ep-wing" title="Fly into Season 1 Wing">Enter Wing</button>
+        <button class="mini-btn close-panel" data-close="panel-episodes">✕</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="halo-toolbar">
+        <input type="text" id="episode-search" placeholder="Search episodes, cast, artifacts (e.g. Cloud Sheep, Leo, Fhat)..." />
+      </div>
+      <div id="episode-guide-stats" class="field-hint">17 bespoke GEO_SPLAT exhibitions in the North Wing</div>
+      <div id="episode-guide-list" class="episode-guide-list"></div>
+    </div>
+  </aside>
 
   <!-- Right Side Drawer: ALL HALO CARDS Binder -->
   <aside id="panel-halo" class="side-panel wide hidden" aria-label="HALO Cards Binder">
@@ -229,6 +258,48 @@
     <iframe id="geov-portal-frame" title="4-Gallery GeoV Museum Wing" loading="lazy"></iframe>
   </div>
 
+  <!-- Episode Screening & Curatorial Plaque Modal -->
+  <div id="episode-modal" class="episode-modal hidden" role="dialog" aria-label="Episode Exhibition Screening">
+    <div class="episode-modal-card">
+      <div class="episode-modal-chrome">
+        <div class="episode-modal-heading">
+          <span class="state-pill" id="ep-modal-dot"></span>
+          <span id="ep-modal-tag">EPISODE 01</span>
+          <strong id="ep-modal-title">DOWNHILL!</strong>
+        </div>
+        <div class="portal-actions">
+          <button class="mini-btn" id="btn-ep-prev">← Prev</button>
+          <button class="mini-btn" id="btn-ep-next">Next →</button>
+          <button class="mini-btn" id="btn-ep-visit-bay">Visit 3D Bay</button>
+          <a class="mini-btn" id="btn-ep-youtube" href="#" target="_blank" rel="noopener noreferrer">↗ YouTube</a>
+          <button class="mini-btn danger" id="btn-close-episode-modal">✕ Close</button>
+        </div>
+      </div>
+      <div class="episode-modal-body">
+        <div class="episode-video-wrap">
+          <iframe
+            id="ep-modal-iframe"
+            title="Mook &amp; Mush Episode Screening"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="episode-plaque-panel">
+          <div class="ep-plaque-sub" id="ep-modal-subtitle"></div>
+          <div class="ep-plaque-meta" id="ep-modal-meta"></div>
+          <p class="ep-plaque-synopsis" id="ep-modal-synopsis"></p>
+          <div class="ep-plaque-artifact">
+            <span class="ep-artifact-label">GEO_SPLAT CENTERPIECE ARTIFACT</span>
+            <strong id="ep-modal-artifact-title"></strong>
+            <p id="ep-modal-artifact-note"></p>
+          </div>
+          <div class="ep-plaque-cast" id="ep-modal-cast"></div>
+          <blockquote class="ep-mook-quote" id="ep-modal-quote"></blockquote>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Bottom Center Chat Overlay -->
   <section id="chat-overlay" aria-label="Chat with Mook">
     <div id="chat-log" class="chat-log"></div>
@@ -236,7 +307,7 @@
       <input
         id="chat-input"
         type="text"
-        placeholder='Command Mook: "Build a brass telescope", "Build on your own", "Lock Otis Red Whiskers"...'
+        placeholder='Message Mook & Mush (+Studio Pts & Mood!): "Paint walls ochre", "Sculpt a statue", "Play HALO", "Go to Cabin"...'
       />
       <button type="submit" id="chat-send">Send</button>
     </form>
