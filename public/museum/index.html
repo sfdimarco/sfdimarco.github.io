@@ -9,8 +9,8 @@
   <meta property="og:description" content="Walk Mook through the Museum: 3D GEO_SPLAT autonomous curator + every painting drawn live by GeoV." />
   <meta property="og:image" content="https://sfdimarco.github.io/museum/poster.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="module" crossorigin src="./assets/index-9XEVoDtH.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DJsURIIl.css">
+  <script type="module" crossorigin src="./assets/index--zJbXXul.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CzrFUlrk.css">
 </head>
 <body>
   <div id="canvas-container" aria-label="3D Mook Curated Museum Viewport"></div>
@@ -38,6 +38,7 @@
       <button class="hud-btn view-btn" id="btn-first-person" title="V — Through Mook's Eyes">👁 THROUGH MOOK'S EYES</button>
       <button class="hud-btn" id="btn-autobuild" title="Toggle Mook Autonomous .geo Self-Building">AUTO-BUILD: OFF</button>
       <button class="hud-btn accent" id="btn-stewardship" title="Run Stewardship Pass">STEWARDSHIP</button>
+      <button class="hud-btn" id="btn-toggle-halo">HALO CARDS</button>
       <button class="hud-btn" id="btn-toggle-geosplat">GEO-SPLAT</button>
       <button class="hud-btn" id="btn-toggle-inspector">INSPECTOR</button>
       <button class="hud-btn" id="btn-toggle-telemetry">TELEMETRY</button>
@@ -49,6 +50,24 @@
   <div id="nav-hint">
     W A S D walk · drag to look round · V through Mook's eyes · click any pedestal to inspect
   </div>
+
+  <!-- Right Side Drawer: ALL HALO CARDS Binder -->
+  <aside id="panel-halo" class="side-panel wide hidden" aria-label="HALO Cards Binder">
+    <div class="panel-header">
+      <h2>HALO CARDS BINDER</h2>
+      <div class="panel-header-actions">
+        <button class="mini-btn close-panel" data-close="panel-halo">✕</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="halo-toolbar">
+        <select id="halo-deck-select"></select>
+        <input type="text" id="halo-search" placeholder="Search cards, decks, Kip, Lo..." />
+      </div>
+      <div id="halo-stats" class="field-hint">Loading all HALO decks…</div>
+      <div id="halo-grid" class="halo-grid"></div>
+    </div>
+  </aside>
 
   <!-- Right Side Drawer: Geo-to-Geo Node Splat System -->
   <aside id="panel-geosplat" class="side-panel hidden" aria-label="Geo-Splat Node Tree">
