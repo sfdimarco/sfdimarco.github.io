@@ -9,8 +9,8 @@
   <meta property="og:description" content="Walk Mook through the Museum: 3D GEO_SPLAT autonomous curator + every painting drawn live by GeoV." />
   <meta property="og:image" content="https://sfdimarco.github.io/museum/poster.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="module" crossorigin src="./assets/index-BaGaWYGL.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BKzsZOxG.css">
+  <script type="module" crossorigin src="./assets/index-DnrX8uAu.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CM8lf3Zg.css">
 </head>
 <body>
   <div id="canvas-container" aria-label="3D Mook Curated Museum Viewport"></div>
@@ -50,6 +50,7 @@
       <button class="hud-btn view-btn" id="btn-first-person" title="V — Through Mook's Eyes">👁 V-EYE</button>
       <button class="hud-btn active" id="btn-autobuild" title="Toggle Mook &amp; Mush Autonomous Living Agency">ALIVE: ON</button>
       <button class="hud-btn" id="btn-stewardship" title="Run Stewardship Pass" style="display:none">STEWARDSHIP</button>
+      <button class="hud-btn" id="btn-toggle-notebook" title="Open Mook's Artist Sketchbook, Skill Levels &amp; Learning Journal">📓 NOTEBOOK</button>
       <button class="hud-btn" id="btn-toggle-episodes" title="Episode Guide">EP</button>
       <button class="hud-btn" id="btn-toggle-halo" title="HALO Cards Binder">DECKS</button>
       <button class="hud-btn" id="btn-toggle-geosplat" title="GEO_SPLAT Controls">SPLAT</button>
@@ -63,6 +64,23 @@
   <div id="nav-hint">
     W A S D walk · drag to look round · V through Mook's eyes · click any pedestal to inspect
   </div>
+
+  <!-- Right Side Drawer: Mook's Artist Sketchbook & Learning Notebook -->
+  <aside id="panel-notebook" class="side-panel wide hidden" aria-label="Mook's Artist Sketchbook & Notebook">
+    <div class="panel-header">
+      <h2>📓 MOOK'S SKETCHBOOK &amp; NOTEBOOK</h2>
+      <div class="panel-header-actions">
+        <button class="mini-btn" id="btn-practice-sketch" title="Free easel practice to explore techniques &amp; gain Painting XP">✏ Practice Sketch</button>
+        <button class="mini-btn" id="btn-mook-speak" title="Have Mook share a thought or ask you a question in chat">💬 Ask Mook</button>
+        <button class="mini-btn close-panel" data-close="panel-notebook">✕</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div id="notebook-skills" class="notebook-skills"></div>
+      <div id="notebook-topics" class="notebook-topics"></div>
+      <div id="notebook-entries" class="notebook-entries"></div>
+    </div>
+  </aside>
 
   <!-- Right Side Drawer: Season 1 Episode Exhibitions (Ep. 1–17) -->
   <aside id="panel-episodes" class="side-panel wide hidden" aria-label="Season 1 Episode Exhibitions">
