@@ -9,8 +9,8 @@
   <meta property="og:description" content="Walk Mook through the Museum: 3D GEO_SPLAT autonomous curator + every painting drawn live by GeoV." />
   <meta property="og:image" content="https://sfdimarco.github.io/museum/poster.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="module" crossorigin src="./assets/index-CdVf8sU2.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-D_KAcBjQ.css">
+  <script type="module" crossorigin src="./assets/index-CbIwfqn9.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DBQ4POw6.css">
 </head>
 <body>
   <div id="canvas-container" aria-label="3D Mook Curated Museum Viewport"></div>
@@ -45,6 +45,7 @@
       <button class="hud-btn" id="btn-sculpt-now" title="Sculpt a 3D GEO_SPLAT statue in Mook's Workshop (25 pts)">🗿 SCULPT (25)</button>
       <button class="hud-btn" id="btn-paint-now" title="Paint a Rainbowbrain canvas on Mook's easel (15 pts)">🎨 PAINT (15)</button>
       <button class="hud-btn" id="btn-paint-walls" title="Mook walks over with his paint roller to repaint the museum walls (-14⚡)">🖌 WALLS</button>
+      <button class="hud-btn" id="btn-fix-now" title="Mook walks over to polish dusty pedestals, fix fixtures &amp; earn Studio Points (-6⚡)">🔧 FIX UP</button>
       <button class="hud-btn" id="btn-renovate" title="Let Mook edit the building: floors, trim, skylights, benches &amp; plants (-15⚡)">🏛 RENOVATE</button>
       <button class="hud-btn" id="btn-expand-room" title="Save up 80 Studio Points for Mook to build a brand-new sunlit room (-25⚡)">🏗 EXPAND (80)</button>
       <button class="hud-btn" id="btn-play-halo" title="Mook &amp; Mush play a live round of HALO cards (+16 mood)">🃏 HALO</button>
@@ -72,18 +73,30 @@
     <div class="panel-header">
       <h2>🧠 MOOK'S SPLAT BRAIN (IN-HEAD)</h2>
       <div class="panel-header-actions">
-        <button class="mini-btn" id="btn-brain-synth" title="Let Mook synthesize &amp; build a new GEO_SPLAT neuron inside his head">⚡ +Synthesize</button>
-        <button class="mini-btn" id="btn-brain-brooch" title="Fidget with Mom's silver brooch to calm chartreuse mind noodles">✦ Brooch Calm</button>
+        <button class="mini-btn accent-mini" id="btn-brain-run" title="Fire the highest-charged Motor Neuron inside Mook's skull so he runs/fixes up the museum right now">▶ Run Brain</button>
+        <button class="mini-btn" id="btn-brain-think" title="Turn on Broca's Area right now for a live internal monologue thought">💭 Think</button>
+        <button class="mini-btn" id="btn-brain-synth" title="Let Mook synthesize &amp; build a new GEO_SPLAT neuron inside his head">⚡ +Neuron</button>
+        <button class="mini-btn" id="btn-brain-brooch" title="Fidget with Mom's silver brooch to calm chartreuse mind noodles">✦ Brooch</button>
         <button class="mini-btn close-panel" data-close="panel-brain">✕</button>
       </div>
     </div>
     <div class="panel-body">
       <div id="brain-stats-grid" class="brain-stats-grid"></div>
+      <div class="v1-radar-card">
+        <div class="v1-radar-head">
+          <span>👁 V1 VISUAL CORTEX · LIVE EYE FIELD</span>
+          <span id="v1-radar-status">CLEAR · 4.6m</span>
+        </div>
+        <canvas id="v1-radar-canvas" width="340" height="92" aria-label="Mook Live V1 Visual Cortex Field"></canvas>
+      </div>
+      <div id="brain-wm-strip" class="brain-wm-strip"></div>
+      <div class="brain-section-label">MOTOR STRIP OUTPUTS (CLICK TO FIRE · + / − HEBBIAN WEIGHTS)</div>
+      <div id="brain-motor-grid" class="brain-motor-grid"></div>
       <form id="brain-grow-form" class="brain-grow-form" autocomplete="off">
-        <input type="text" id="brain-grow-input" placeholder="Build a new splat neuron in Mook's head (e.g. Finley's Blue Box, Komorebi)..." />
+        <input type="text" id="brain-grow-input" placeholder="Wire a new episodic memory neuron into Mook's Hippocampus..." />
         <button type="submit" class="mini-btn accent-mini">Wire In</button>
       </form>
-      <div class="field-hint" style="margin-bottom:8px;">Click any lobe or memory below to fire its GEO_SPLAT cluster inside Mook's skull (orbit drag to inspect his brain in 3D!):</div>
+      <div class="brain-section-label">HUMAN CORTICAL REGIONS &amp; HIPPOCAMPAL MEMORIES (CLICK TO FIRE)</div>
       <div id="brain-node-list" class="brain-node-list"></div>
     </div>
   </aside>
@@ -342,14 +355,22 @@
     </div>
   </div>
 
-  <!-- Bottom Center Chat Overlay -->
+  <!-- Bottom Center Chat Overlay + Live Broca's Area Internal Monologue Strip -->
   <section id="chat-overlay" aria-label="Chat with Mook">
+    <div id="inner-voice-bar" class="inner-voice-bar" aria-live="polite">
+      <div class="inner-voice-meta">
+        <span class="inner-voice-dot" id="inner-voice-dot"></span>
+        <span class="inner-voice-tag" id="inner-voice-tag">💭 BROCA'S AREA · STANDBY</span>
+        <button type="button" class="mini-btn inner-whisper-btn" id="btn-whisper-inner" title="Toggle soft spoken audio for Mook's internal monologue">🔇 Whisper</button>
+      </div>
+      <div class="inner-voice-text" id="inner-voice-text">Quietly observing the sunlit gallery...</div>
+    </div>
     <div id="chat-log" class="chat-log"></div>
     <form id="chat-form" class="chat-form" autocomplete="off">
       <input
         id="chat-input"
         type="text"
-        placeholder='Talk to Mook & Mush: "Open your brain" (B), "Build a thought about...", "Hey Mush!", "Paint", "Sculpt", "Play HALO"...'
+        placeholder='Chat with Mook’s brain: "How are you?", "Tell me about Finley", "What are you thinking?", "Fix up", "Paint", "Hey Mush!"...'
       />
       <button type="submit" id="chat-send">Send</button>
     </form>
