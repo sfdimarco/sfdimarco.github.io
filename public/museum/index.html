@@ -9,8 +9,8 @@
   <meta property="og:description" content="Walk Mook through the Museum: 3D GEO_SPLAT autonomous curator + every painting drawn live by GeoV." />
   <meta property="og:image" content="https://sfdimarco.github.io/museum/poster.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="module" crossorigin src="./assets/index-DCmVVzIQ.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CM8lf3Zg.css">
+  <script type="module" crossorigin src="./assets/index-CdVf8sU2.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D_KAcBjQ.css">
 </head>
 <body>
   <div id="canvas-container" aria-label="3D Mook Curated Museum Viewport"></div>
@@ -44,10 +44,12 @@
       <button class="hud-btn accent" id="btn-studio-points" title="Visitors gift Mook Studio Points by messaging him or clicking here (+20 pts)">★ 60 PTS · +GIFT</button>
       <button class="hud-btn" id="btn-sculpt-now" title="Sculpt a 3D GEO_SPLAT statue in Mook's Workshop (25 pts)">🗿 SCULPT (25)</button>
       <button class="hud-btn" id="btn-paint-now" title="Paint a Rainbowbrain canvas on Mook's easel (15 pts)">🎨 PAINT (15)</button>
-      <button class="hud-btn" id="btn-paint-walls" title="Mook walks over with his paint roller to repaint the museum walls">🖌 WALLS</button>
-      <button class="hud-btn" id="btn-expand-room" title="Save up 80 Studio Points for Mook to build a brand-new sunlit room (+4 pedestals, +6 painting walls)">🏗 EXPAND (80)</button>
+      <button class="hud-btn" id="btn-paint-walls" title="Mook walks over with his paint roller to repaint the museum walls (-14⚡)">🖌 WALLS</button>
+      <button class="hud-btn" id="btn-renovate" title="Let Mook edit the building: floors, trim, skylights, benches &amp; plants (-15⚡)">🏛 RENOVATE</button>
+      <button class="hud-btn" id="btn-expand-room" title="Save up 80 Studio Points for Mook to build a brand-new sunlit room (-25⚡)">🏗 EXPAND (80)</button>
       <button class="hud-btn" id="btn-play-halo" title="Mook &amp; Mush play a live round of HALO cards (+16 mood)">🃏 HALO</button>
       <button class="hud-btn view-btn" id="btn-first-person" title="V — Through Mook's Eyes">👁 V-EYE</button>
+      <button class="hud-btn" id="btn-brain-view" title="B — Peek inside Mook's skull at his living 3D GEO_SPLAT brain &amp; mind noodles!">🧠 BRAIN</button>
       <button class="hud-btn active" id="btn-autobuild" title="Toggle Mook &amp; Mush Autonomous Living Agency">ALIVE: ON</button>
       <button class="hud-btn" id="btn-stewardship" title="Run Stewardship Pass" style="display:none">STEWARDSHIP</button>
       <button class="hud-btn" id="btn-toggle-notebook" title="Open Mook's Artist Sketchbook, Skill Levels &amp; Learning Journal">📓 NOTEBOOK</button>
@@ -62,8 +64,29 @@
 
   <!-- Navigation Hint -->
   <div id="nav-hint">
-    W A S D walk · drag to look round · V through Mook's eyes · click any pedestal to inspect
+    W A S D walk · drag to look round · V through Mook's eyes · B inside Mook's splat brain · click any pedestal
   </div>
+
+  <!-- Right Side Drawer: Mook's Living 3D GEO_SPLAT Head Brain -->
+  <aside id="panel-brain" class="side-panel wide hidden" aria-label="Mook's Living 3D GEO_SPLAT Brain">
+    <div class="panel-header">
+      <h2>🧠 MOOK'S SPLAT BRAIN (IN-HEAD)</h2>
+      <div class="panel-header-actions">
+        <button class="mini-btn" id="btn-brain-synth" title="Let Mook synthesize &amp; build a new GEO_SPLAT neuron inside his head">⚡ +Synthesize</button>
+        <button class="mini-btn" id="btn-brain-brooch" title="Fidget with Mom's silver brooch to calm chartreuse mind noodles">✦ Brooch Calm</button>
+        <button class="mini-btn close-panel" data-close="panel-brain">✕</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div id="brain-stats-grid" class="brain-stats-grid"></div>
+      <form id="brain-grow-form" class="brain-grow-form" autocomplete="off">
+        <input type="text" id="brain-grow-input" placeholder="Build a new splat neuron in Mook's head (e.g. Finley's Blue Box, Komorebi)..." />
+        <button type="submit" class="mini-btn accent-mini">Wire In</button>
+      </form>
+      <div class="field-hint" style="margin-bottom:8px;">Click any lobe or memory below to fire its GEO_SPLAT cluster inside Mook's skull (orbit drag to inspect his brain in 3D!):</div>
+      <div id="brain-node-list" class="brain-node-list"></div>
+    </div>
+  </aside>
 
   <!-- Right Side Drawer: Mook's Artist Sketchbook & Learning Notebook -->
   <aside id="panel-notebook" class="side-panel wide hidden" aria-label="Mook's Artist Sketchbook & Notebook">
@@ -326,7 +349,7 @@
       <input
         id="chat-input"
         type="text"
-        placeholder='Message Mook & Mush (+Studio Pts & Mood!): "Paint walls ochre", "Sculpt a statue", "Play HALO", "Go to Cabin"...'
+        placeholder='Talk to Mook & Mush: "Open your brain" (B), "Build a thought about...", "Hey Mush!", "Paint", "Sculpt", "Play HALO"...'
       />
       <button type="submit" id="chat-send">Send</button>
     </form>
