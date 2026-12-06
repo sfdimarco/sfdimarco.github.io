@@ -9,43 +9,45 @@
   <meta property="og:description" content="Walk Mook through the Museum: 3D GEO_SPLAT autonomous curator + every painting drawn live by GeoV." />
   <meta property="og:image" content="https://sfdimarco.github.io/museum/poster.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="module" crossorigin src="./assets/index-D5MNQ-j1.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-8H7qwbDM.css">
+  <script type="module" crossorigin src="./assets/index-CzI7tW0q.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DJsURIIl.css">
 </head>
 <body>
   <div id="canvas-container" aria-label="3D Mook Curated Museum Viewport"></div>
 
-  <!-- Top HUD Bar -->
+  <!-- Top HUD Bar (unified sfdimarco.github.io/museum/ archival style) -->
   <header id="hud-top">
     <div class="hud-brand">
+      <a class="back-link" href="/#/" title="Back to Mook &amp; Mush">← MOOK &amp; MUSH</a>
       <span class="state-dot" id="mook-state-dot"></span>
       <div class="brand-text">
-        <span class="brand-title">MOOK MUSEUM <small>v0.1</small></span>
+        <span class="brand-title">THE MUSEUM <small>GEO_SPLAT</small></span>
         <span class="brand-status" id="mook-state-label">[0] IDLE / NEUTRAL</span>
       </div>
     </div>
 
     <nav class="camera-presets" aria-label="Gallery Navigation">
-      <button class="hud-btn active" data-preset="gallery-2">Gallery 2 · Tokens</button>
-      <button class="hud-btn" data-preset="gallery-1">Gallery 1 · Geometry</button>
-      <button class="hud-btn" data-preset="gallery-3">Gallery 3 · Matrix</button>
-      <button class="hud-btn" data-preset="follow-mook">Follow Mook</button>
+      <button class="hud-btn" data-preset="gallery-1"><b class="bit b8">1000</b> GEOMETRY</button>
+      <button class="hud-btn active" data-preset="gallery-2"><b class="bit b4">0100</b> TOKENS</button>
+      <button class="hud-btn" data-preset="gallery-3"><b class="bit b2">0010</b> MATRIX</button>
+      <button class="hud-btn" data-preset="follow-mook"><b class="bit b1">0001</b> FOLLOW MOOK</button>
+      <button class="hud-btn geov-link" id="btn-open-portal" title="Switch to the 4-Gallery GeoV Wing"><b class="bit b0">⬡</b> GEOV WING</button>
     </nav>
 
     <div class="hud-actions">
-      <button class="hud-btn geov-link" id="btn-open-portal" title="Switch to the 4-Gallery GeoV Wing (The Council's Planet)">👁 4-Gallery GeoV Wing</button>
-      <button class="hud-btn" id="btn-autobuild" title="Toggle Mook Autonomous .geo Self-Building">Auto-Build: OFF</button>
-      <button class="hud-btn accent" id="btn-stewardship" title="Run Stewardship Pass">Stewardship</button>
-      <button class="hud-btn" id="btn-toggle-geosplat">Geo-Splat</button>
-      <button class="hud-btn" id="btn-toggle-inspector">Inspector</button>
-      <button class="hud-btn" id="btn-toggle-telemetry">Telemetry</button>
-      <button class="hud-btn" id="btn-toggle-settings">Settings</button>
+      <button class="hud-btn view-btn" id="btn-first-person" title="V — Through Mook's Eyes">👁 THROUGH MOOK'S EYES</button>
+      <button class="hud-btn" id="btn-autobuild" title="Toggle Mook Autonomous .geo Self-Building">AUTO-BUILD: OFF</button>
+      <button class="hud-btn accent" id="btn-stewardship" title="Run Stewardship Pass">STEWARDSHIP</button>
+      <button class="hud-btn" id="btn-toggle-geosplat">GEO-SPLAT</button>
+      <button class="hud-btn" id="btn-toggle-inspector">INSPECTOR</button>
+      <button class="hud-btn" id="btn-toggle-telemetry">TELEMETRY</button>
+      <button class="hud-btn" id="btn-toggle-settings">SETTINGS</button>
     </div>
   </header>
 
   <!-- Navigation Hint -->
   <div id="nav-hint">
-    Drag to orbit · Scroll to zoom · WASD to move · Click any pedestal to inspect
+    W A S D walk · drag to look round · V through Mook's eyes · click any pedestal to inspect
   </div>
 
   <!-- Right Side Drawer: Geo-to-Geo Node Splat System -->
