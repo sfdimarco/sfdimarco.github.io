@@ -9,8 +9,8 @@
   <meta property="og:description" content="Walk Mook through the Museum: 3D GEO_SPLAT autonomous curator + every painting drawn live by GeoV." />
   <meta property="og:image" content="https://sfdimarco.github.io/museum/poster.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="module" crossorigin src="./assets/index-L6kUfjI8.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CsA2r6LJ.css">
+  <script type="module" crossorigin src="./assets/index-D-JNAScM.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DH11F8Br.css">
 </head>
 <body>
   <div id="canvas-container" aria-label="3D Mook Curated Museum Viewport"></div>
@@ -161,36 +161,20 @@
     </div>
   </aside>
 
-  <!-- Right Side Drawer: Real-Time Playable HALO Aliquid Nihil Match Arena -->
-  <aside id="panel-halo-match" class="side-panel wide hidden" aria-label="Live Real-Time HALO Match Arena">
-    <div class="panel-header">
-      <h2>🃏 HALO LIVE ARENA</h2>
+  <!-- Full-Table Modal Overlay: Canonical HALO Aliquid Nihil Live Arena -->
+  <section id="panel-halo-match" class="halo-modal-panel hidden" aria-label="Canonical HALO Aliquid Nihil Live Table">
+    <div class="halo-modal-header">
+      <div class="halo-modal-title">
+        <span>✦ HALO ALIQUID NIHIL</span>
+        <span class="halo-modal-sub">7 RINGS · 3×3 LANE GRID · LIVE SPLAT BRAIN TABLE</span>
+      </div>
       <div class="panel-header-actions">
-        <button class="mini-btn accent-mini" id="btn-halo-mode-ai" title="Watch Mook's &amp; Mush's Splat Brains duel in real time!">🤖 vs 🍄</button>
-        <button class="mini-btn" id="btn-halo-mode-vs" title="Play real-time HALO directly against Mook!">🧑 vs 🤖</button>
-        <button class="mini-btn" id="btn-halo-step" title="Step next turn now">▶ Turn</button>
-        <button class="mini-btn" id="btn-halo-rematch" title="Start a fresh HALO match">↻ New</button>
-        <button class="mini-btn close-panel" data-close="panel-halo-match">✕</button>
+        <a class="mini-btn" href="https://sfdimarco.github.io/#/halo" target="_blank" rel="noopener" title="Open full HALO Codex &amp; Draft Night on sfdimarco.github.io">🌌 Codex</a>
+        <button class="mini-btn close-panel" data-close="panel-halo-match" title="Return to 3D Museum">✕ Close</button>
       </div>
     </div>
-    <div class="panel-body halo-match-body">
-      <div id="halo-match-scoreboard" class="halo-scoreboard"></div>
-      <div id="halo-match-arena" class="halo-arena-clash"></div>
-      <div id="halo-match-learning" class="halo-learning-card"></div>
-      <div id="halo-visitor-controls" class="halo-visitor-controls hidden">
-        <div class="halo-stance-row">
-          <span>YOUR STANCE:</span>
-          <button type="button" class="mini-btn accent-mini" data-halo-stance="attack">⚔ Attack</button>
-          <button type="button" class="mini-btn" data-halo-stance="fortify">🛡 Fortify</button>
-          <button type="button" class="mini-btn" data-halo-stance="econ">⚙ Econ Road</button>
-        </div>
-        <div class="brain-section-label">CLICK A CARD IN YOUR HAND TO PLAY THIS ROUND</div>
-        <div id="halo-visitor-hand" class="halo-hand-grid"></div>
-      </div>
-      <div class="brain-section-label">LIVE PLAY-BY-PLAY</div>
-      <div id="halo-match-log" class="halo-match-log"></div>
-    </div>
-  </aside>
+    <div id="halo-table-root" class="halo-table-root"></div>
+  </section>
 
   <!-- Right Side Drawer: Mook's Artist Sketchbook & Learning Notebook -->
   <aside id="panel-notebook" class="side-panel wide hidden" aria-label="Mook's Artist Sketchbook & Notebook">
