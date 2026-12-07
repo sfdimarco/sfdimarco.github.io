@@ -1,0 +1,20 @@
+{
+  "name": "mook-museum-v01",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:pages": "node scripts/build-pages.mjs",
+    "verify:pages": "node scripts/verify-museum.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "playwright": "1.55.0",
+    "vite": "^6.2.0"
+  }
+}

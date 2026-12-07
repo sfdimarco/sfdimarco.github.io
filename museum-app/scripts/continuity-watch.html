@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch the living museum</title>
+<style>
+  :root { color-scheme: dark; font: 1rem/1.5 system-ui, sans-serif; background: #152122; color: #f2efdc; }
+  body { margin: 0 auto; max-width: 82rem; padding: clamp(1rem, 4vw, 3rem); }
+  h1, h2 { font-family: Georgia, serif; font-weight: normal; line-height: 1.1; }
+  h1 { margin: 0 0 .35rem; font-size: clamp(2rem, 5vw, 3.25rem); }
+  h2 { margin: 0 0 .6rem; font-size: 1.35rem; }
+  p { margin: .35rem 0 .8rem; color: #c8d5ba; }
+  main { display: grid; grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr); gap: 1.5rem; align-items: start; }
+  figure, section { margin: 0; }
+  img { width: 100%; height: auto; border-radius: .45rem; background: #101a1a; }
+  figcaption { color: #c8d5ba; }
+  ul { padding-left: 1.2rem; margin: 0 0 1.35rem; }
+  li { margin-block: .45rem; }
+  @media (max-width: 55rem) { main { grid-template-columns: 1fr; } }
+</style>
+<h1>Watch the living museum</h1>
+<p id="status" role="status">Connecting to the museum copy…</p>
+<main>
+  <figure>
+    <img id="scene" alt="The latest view from the museum keeper" hidden>
+    <figcaption id="counts"></figcaption>
+  </figure>
+  <div>
+    <section aria-labelledby="learning-title">
+      <h2 id="learning-title">What they built on</h2>
+      <ul id="learning"></ul>
+    </section>
+    <section aria-labelledby="activity-title">
+      <h2 id="activity-title">Recent work</h2>
+      <ul id="events"></ul>
+    </section>
+  </div>
+</main>
+<script type="module">
+  const status = document.querySelector('#status');
+  const image = document.querySelector('#scene');
+  const counts = document.querySelector('#counts');
+  const activity = {
+    running: 'Mook and Mush share this running museum copy.',
+    paused: 'The keeper has paused. You’re seeing the latest view.',
+    offline: 'Keeper offline. You’re seeing the last saved view.',
+  };
+  const localFeed = ['localhost', '127.0.0.1'].includes(location.hostname) && !location.search.includes('published');
+  let checkpoint;
+  function fill(name, rows, empty) {
+    const items = rows.length ? rows.map(({ actor, text }) => `${actor === 'mook' ? 'Mook' : 'Mush'} ${text}`) : [empty];
+    document.getElementById(name).replaceChildren(...items.map((text) => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      return item;
+    }));
+  }
+  async function refresh() {
+    try {
+      const response = await fetch(localFeed ? '/__rehearsal/watch' : './latest.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error();
+      const state = await response.json();
+      const statusText = state.activity === 'published'
+        ? `Last shared session finished ${new Date(state.publishedAt).toLocaleString()}. The museum resumes on the next scheduled run.`
+        : state.frame || state.checkpoint !== null ? activity[state.activity] : 'Waiting for the keeper’s first view.';
+      if (status.textContent !== statusText) status.textContent = statusText;
+      const frame = state.activity === 'published' ? `./scene.jpg?time=${state.checkpoint}` : state.frame || state.overview;
+      if (frame && image.getAttribute('src') !== frame) { image.src = frame; image.hidden = false; }
+      if (state.checkpoint === checkpoint) return;
+      checkpoint = state.checkpoint;
+      const archive = state.paintingsArchived > state.paintings ? ` (${state.paintingsArchived} in the collection)` : '';
+      counts.textContent = `${state.pieces} sculpture pieces · ${state.stored} stored · ${state.paintings} paintings hung${archive} · ${state.repairs} repairs · ${state.points} Studio Points`;
+      fill('learning', state.learning, 'Pieces that draw on earlier experiences will appear here.');
+      fill('events', state.events, 'Their work will appear here after the first save.');
+    } catch {
+      status.textContent = 'Connection interrupted. Waiting for the keeper.';
+    } finally {
+      setTimeout(refresh, localFeed ? 1250 : 60_000);
+    }
+  }
+  refresh();
+</script>
+</html>

@@ -9,11 +9,55 @@
   <meta property="og:description" content="Walk Mook through the Museum: 3D GEO_SPLAT autonomous curator + every painting drawn live by GeoV." />
   <meta property="og:image" content="https://sfdimarco.github.io/museum/poster.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="module" crossorigin src="./assets/index-D-JNAScM.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DH11F8Br.css">
+  <script type="module" crossorigin src="./assets/index-DJ1fWqm-.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CBbiejEn.css">
 </head>
 <body>
   <div id="canvas-container" aria-label="3D Mook Curated Museum Viewport"></div>
+
+  <aside id="brain-rehearsal" aria-label="Brain rehearsal" hidden>
+    <header><h1>Brain rehearsal</h1><p data-status>Opening rehearsal archive…</p></header>
+    <div class="rehearsal-actions">
+      <button type="button" data-first disabled>Warm encounter</button>
+      <button type="button" data-second disabled>Cool encounter and Mush’s study</button>
+      <button type="button" data-return disabled>Let both choose from memory</button>
+    </div>
+    <a data-ready hidden>Open a fresh visit</a>
+    <div data-summary></div>
+    <div data-decisions aria-live="polite"></div>
+    <div class="rehearsal-eyes" data-eye-gallery></div>
+  </aside>
+
+  <aside id="field-rehearsal" aria-label="Living splat courtyard" hidden>
+    <header>
+      <h1>Living splat courtyard</h1>
+      <p data-field-status></p>
+      <p data-field-totals aria-live="off"></p>
+      <p data-field-life hidden></p>
+      <p data-field-motion hidden></p>
+      <p data-studio-save-hint hidden></p>
+    </header>
+    <div class="rehearsal-actions">
+      <button type="button" data-field-wide>Courtyard view</button>
+      <button type="button" data-field-watch="mook">Follow Mook</button>
+      <button type="button" data-field-watch="mush">Follow Mush</button>
+      <button type="button" data-field-pause>Pause</button>
+      <button type="button" data-field-restore hidden>Restore stored piece</button>
+      <button type="button" data-field-toggle aria-expanded="true" aria-controls="field-details">Hide eyes and log</button>
+    </div>
+    <div id="field-details" data-field-details>
+      <section class="field-log" aria-label="Meadow projects and breaks" data-field-projects hidden>
+        <h2>Projects and breaks</h2>
+        <ol data-field-day></ol>
+      </section>
+      <div class="rehearsal-eyes field-eyes">
+        <figure><img data-field-eye="mook" alt="Live view from Mook’s eyes"><figcaption>Mook’s eyes</figcaption></figure>
+        <figure><img data-field-eye="mush" alt="Live view from Mush’s eyes"><figcaption>Mush’s eyes</figcaption></figure>
+      </div>
+      <section class="field-log" aria-label="Choices changed by experience"><h2>Choices changed by experience</h2><ol data-field-learning></ol></section>
+      <section class="field-log" aria-label="Recent activity"><h2>Recent activity</h2><ol data-field-trace></ol></section>
+    </div>
+  </aside>
 
   <!-- Top HUD Bar (unified sfdimarco.github.io/museum/ archival style) -->
   <header id="hud-top">
@@ -26,7 +70,14 @@
       </div>
     </div>
 
-    <nav class="camera-presets" aria-label="Gallery Navigation">
+    <div class="visitor-actions" aria-label="Museum controls">
+      <button class="hud-btn visitor-action primary" id="btn-explore" aria-expanded="false" aria-controls="gallery-navigation">Explore galleries</button>
+      <button class="hud-btn visitor-action" id="btn-talk-to-mook" aria-expanded="false" aria-controls="chat-overlay">Talk to Mook</button>
+      <button class="hud-btn visitor-action" id="btn-studio-tools" aria-expanded="false" aria-controls="studio-tools">Studio tools</button>
+      <a class="hud-btn visitor-action" href="./watch/">Watch the shared world</a>
+    </div>
+
+    <nav class="camera-presets visitor-drawer" id="gallery-navigation" aria-label="Gallery navigation" hidden>
       <button class="hud-btn" data-preset="exterior"><b class="bit b0">🏛</b> BUILDING</button>
       <button class="hud-btn" data-preset="gallery-1"><b class="bit b8">1000</b> GEOMETRY</button>
       <button class="hud-btn active" data-preset="gallery-2"><b class="bit b4">0100</b> TOKENS</button>
@@ -36,11 +87,10 @@
       <button class="hud-btn" data-preset="gallery-3"><b class="bit b2">0010</b> MATRIX</button>
       <button class="hud-btn" data-preset="episodes"><b class="bit b0">🎬</b> EPISODES</button>
       <button class="hud-btn" data-preset="follow-mook"><b class="bit b1">0001</b> FOLLOW</button>
-      <a class="hud-btn geov-link" href="./studio/">MEADOW STUDIO</a>
       <button class="hud-btn geov-link" id="btn-open-portal" title="Switch to the 4-Gallery GeoV Wing"><b class="bit b0">⬡</b> GEOV</button>
     </nav>
 
-    <div class="hud-actions">
+    <div class="hud-actions visitor-drawer" id="studio-tools" role="region" aria-label="Studio tools" hidden>
       <button class="hud-btn" id="btn-mood-meter" title="Mook &amp; Mush Mood Meter — Click to cheer them on (+10 mood)!">☺ MOOK 76% · 🍄 MUSH 78%</button>
       <button class="hud-btn accent" id="btn-studio-points" title="Visitors gift Mook Studio Points (+20 pts)">★ 60 PTS</button>
       <button class="hud-btn" id="btn-sculpt-now" title="Sculpt a 3D GEO_SPLAT statue in Mook's Workshop (25 pts)">🗿 SCULPT</button>
@@ -52,22 +102,25 @@
       <button class="hud-btn" id="btn-play-halo" title="Open Live Real-Time HALO Arena (Mook vs Mush or Play vs Mook!)">🃏 DUEL</button>
       <button class="hud-btn view-btn" id="btn-first-person" title="V — Toggle Visitor 1st-Person / 3rd-Person View">👁 1ST-P</button>
       <button class="hud-btn" id="btn-brain-view" title="B — Peek inside Mook's skull &amp; live Artist Eye-Cam!">🧠 BRAIN</button>
+      <button class="hud-btn" id="btn-sleep-dream" title="Let Mook &amp; Mush sleep &amp; dream in their Cabin (closes V1 visual gate &amp; consolidates splats)">🌙 DREAM</button>
       <button class="hud-btn active" id="btn-autobuild" title="Toggle Mook &amp; Mush Autonomous Living Agency">ALIVE</button>
       <button class="hud-btn" id="btn-stewardship" title="Run Stewardship Pass" style="display:none">STEWARDSHIP</button>
-      <button class="hud-btn" id="btn-toggle-notebook" title="Artist Sketchbook &amp; Learning Journal">📓</button>
-      <button class="hud-btn" id="btn-toggle-episodes" title="Episode Guide">EP</button>
+      <button class="hud-btn" id="btn-toggle-notebook" title="Artist Sketchbook &amp; Learning Journal">Notebook</button>
+      <button class="hud-btn" id="btn-toggle-episodes" title="Episode Guide">Episode guide</button>
       <button class="hud-btn" id="btn-toggle-halo" title="HALO Cards Binder">DECKS</button>
       <button class="hud-btn" id="btn-toggle-geosplat" title="GEO_SPLAT Controls">SPLAT</button>
       <button class="hud-btn" id="btn-toggle-inspector" title="Exhibit Inspector">INSPECT</button>
       <button class="hud-btn" id="btn-toggle-telemetry" title="Telemetry Log">LOG</button>
-      <button class="hud-btn" id="btn-toggle-settings" title="Settings &amp; Live Cloud Sync">⚙</button>
+      <button class="hud-btn" id="btn-toggle-settings" title="Settings &amp; shared collection">Settings</button>
     </div>
   </header>
 
   <!-- Navigation Hint (cleanly positioned below HUD so it is always visible) -->
   <div id="nav-hint">
-    W A S D walk Visitor · Drag to look · Click any door to enter · Click any painting or sculpture to ♥ like &amp; give Mook feedback · B Mook's brain
+    <span class="keyboard-hint">WASD to walk · Drag to look · Click doors and artwork</span>
+    <span class="touch-hint">Stick to walk · Drag to look · Tap doors and artwork</span>
   </div>
+  <div id="visitor-stick" class="visitor-stick" aria-hidden="true"><span></span></div>
   <div id="room-toast" class="room-toast hidden" aria-live="polite"></div>
 
   <!-- Compact Floating Artwork Plaque & Viewer Feedback Card (bottom-right, opposite chat) -->
@@ -135,6 +188,7 @@
       <div id="mook-brain-view-body">
         <div id="brain-stats-grid" class="brain-stats-grid"></div>
         <div id="brain-body-goals" class="brain-body-card"></div>
+        <div id="brain-dream-card" class="brain-dream-card"></div>
         <div id="brain-art-mastery" class="brain-art-card"></div>
         <div class="v1-radar-card">
           <div class="v1-radar-head">
@@ -376,17 +430,17 @@
       </section>
 
       <section class="settings-section">
-        <h3>Progressive Shared Museum Archive</h3>
+        <h3>Shared collection</h3>
         <p class="field-hint">
-          Mook's paintings, sculptures, renovations, and memories automatically persist locally and load the shared <code>museum-state.json</code> baseline. Connect a shared JSON endpoint (Firebase RTDB <code>.json</code> or Cloudflare Worker KV) for live cross-visitor sync, or download a snapshot to publish.
+          The published collection loads for everyone. Your conversation, artwork feedback, and changes during the visit save in this browser. A collection export contains artwork, titles, and gallery details.
         </p>
         <label class="field-group">
-          <span>Shared Live Sync URL (optional GET/PUT JSON)</span>
-          <input type="text" id="archive-sync-url" placeholder="https://your-project.firebaseio.com/museum.json" />
+          <span>Public collection URL</span>
+          <input type="url" id="archive-sync-url" placeholder="https://example.org/museum-state.json" />
         </label>
         <div class="panel-header-actions" style="flex-wrap: wrap; gap: 6px; margin-top: 6px;">
-          <button class="hud-btn accent" id="btn-save-archive-url" type="button">Save &amp; Sync Now</button>
-          <button class="hud-btn" id="btn-download-snapshot" type="button">⬇ Snapshot museum-state.json</button>
+          <button class="hud-btn accent" id="btn-save-archive-url" type="button">Save and load collection</button>
+          <button class="hud-btn" id="btn-download-snapshot" type="button">Download collection</button>
         </div>
         <div id="archive-sync-status" class="settings-status" style="display:block; margin-left:0; margin-top:6px;"></div>
       </section>
@@ -448,14 +502,14 @@
   </div>
 
   <!-- Compact Collapsible Bottom-Left Chat Dock + Broca's Area Monologue + Image Vision Upload -->
-  <section id="chat-overlay" aria-label="Chat with Mook">
+  <section id="chat-overlay" aria-label="Chat with Mook" class="hidden">
     <div id="inner-voice-bar" class="inner-voice-bar" aria-live="polite">
       <div class="inner-voice-meta">
         <span class="inner-voice-dot" id="inner-voice-dot"></span>
         <span class="inner-voice-tag" id="inner-voice-tag">💭 BROCA · STANDBY</span>
         <button type="button" class="mini-btn inner-whisper-btn" id="btn-whisper-inner" title="Toggle soft spoken audio for Mook's internal monologue">🔇</button>
         <button type="button" class="mini-btn inner-whisper-btn" id="btn-chat-expand" title="Expand chat size">⤢</button>
-        <button type="button" class="mini-btn inner-whisper-btn" id="btn-chat-collapse" title="Minimize / expand chat log">−</button>
+        <button type="button" class="mini-btn inner-whisper-btn" id="btn-chat-collapse" aria-label="Minimize chat" title="Minimize chat">−</button>
       </div>
       <div class="inner-voice-text" id="inner-voice-text">Quietly observing the sunlit gallery...</div>
     </div>
@@ -471,6 +525,7 @@
       <input
         id="chat-input"
         type="text"
+        aria-label="Message to Mook"
         placeholder='Talk to Mook, ask where he is, or drop an image...'
       />
       <button type="submit" id="chat-send">Send</button>

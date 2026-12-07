@@ -12,6 +12,8 @@ name: Deploy site to Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -26,6 +28,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,6 +39,16 @@ jobs:
       # point of this workflow is to stop the site being stuck.
       - run: npm ci || npm install --no-audit --no-fund
       - run: npm run build
+      - name: Install museum runner
+        run: npm ci --prefix museum-app
+      - name: Build and verify the living museum
+        run: |
+          npm --prefix museum-app run build:pages -- ../dist/museum --living
+          node --test museum-app/scripts/*.test.mjs
+      - name: Install the museum renderer
+        run: npm exec --prefix museum-app -- playwright install --with-deps chromium
+      - name: Advance the shared museum
+        run: node museum-app/scripts/publish-watch.mjs dist/museum
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
