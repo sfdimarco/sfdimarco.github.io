@@ -103,6 +103,12 @@ export class MookBrain {
         matched: true,
       };
     }
+    if (this.waitForStudioDream && !this.studioDream) {
+      return { reply: 'I’m still opening the studio. Give me a moment to get settled.', matched: true };
+    }
+    if (this.studioDream?.defer(moveCamera)) {
+      return { reply: 'We’ll finish what’s in our hands, then head to the cabin.', matched: true };
+    }
 
     const cabin = this.museum?.cabin;
     this.sleepCycle = {
@@ -114,6 +120,7 @@ export class MookBrain {
       nremStats: null,
       remDream: null,
       mushDream: null,
+      interests: this.studioDream ?? null,
     };
 
     if (moveCamera && cabin) {
@@ -145,7 +152,8 @@ export class MookBrain {
 
     const vf = this.vision?.getState?.().visualFatigue ?? 0;
     return {
-      reply: `Heading to my bed in the Cozy Cabin for proper sleep & dreaming (Visual Load ${vf}%). Closing my Thalamic sensory gate so my eyes get true rest from constant visual input while NREM consolidates my splats and REM weaves a dream!`,
+      reply: this.sleepCycle.interests ? 'Time to close our eyes and dream through what we noticed in the studio.'
+        : `Heading to my bed in the Cozy Cabin for proper sleep & dreaming (Visual Load ${vf}%). Closing my Thalamic sensory gate so my eyes get true rest from constant visual input while NREM consolidates my splats and REM weaves a dream!`,
       actionSummary: '🌙 BEDTIME · THALAMIC GATE CLOSING',
       stateCode: 6,
       mushReply: `Hopping straight onto my mushroom cushion by the spore lamp — see you on the other side of REM, captain!`,
@@ -162,6 +170,7 @@ export class MookBrain {
     this.mook?.setSleeping?.(true, { bedPos: spots?.mookBedSpot || null, stage: 'gating' });
     this.mush?.setSleeping?.(true, { nookPos: spots?.mushNookSpot || null });
     this.vision?.setSleepState?.({ sleeping: true, stage: 'gating' });
+    this.sleepCycle.interests?.sleepStage('gating');
     this.mook?.headBrain?.setSleepStage?.('gating', { progress: 0.05, nremDone: false, remDone: false });
     this.museum?.cabin?.setDreamAmbience?.(0.75, false);
     this.life?.setActivity?.('both', 'Sleeping · Eyes Closed');
@@ -204,7 +213,10 @@ export class MookBrain {
       this.mook?.headBrain?.setSleepStage?.('nrem', { progress });
       this.museum?.cabin?.setDreamAmbience?.(0.95, false);
       this.life?.setActivity?.('both', 'NREM · Consolidating Splats');
-      sc.nremStats = this.mook?.headBrain?.runNremSplatConsolidation?.() || null;
+      if (sc.interests) {
+        sc.interestReplay = sc.interests.consolidate();
+        sc.interests.sleepStage('nrem');
+      } else sc.nremStats = this.mook?.headBrain?.runNremSplatConsolidation?.() || null;
     } else if (sc.phase === 'nrem') {
       this.mook?.headBrain?.setSleepStage?.('nrem', { progress });
     }
@@ -213,8 +225,13 @@ export class MookBrain {
     if (sc.phase === 'nrem' && sc.elapsed >= 10.5) {
       sc.phase = 'rem';
       this.mook?.setDreamStage?.('rem');
-      sc.remDream = this.mook?.headBrain?.runRemDreamSynthesis?.() || null;
-      sc.mushDream = this.mush?.headBrain?.consolidateDream?.() || null;
+      if (sc.interests) {
+        sc.remDream = sc.interests.dreamVision('mook', sc.interestReplay);
+        sc.interests.sleepStage('rem', sc.interests.dreamVision('mush', sc.interestReplay));
+      } else {
+        sc.remDream = this.mook?.headBrain?.runRemDreamSynthesis?.() || null;
+        sc.mushDream = this.mush?.headBrain?.consolidateDream?.() || null;
+      }
       this.vision?.setSleepState?.({
         sleeping: true,
         stage: 'rem',
@@ -244,6 +261,7 @@ export class MookBrain {
    */
   wakeFromDream({ early = false } = {}) {
     if (!this.sleepCycle?.active) {
+      if (this.studioDream?.cancel()) return { reply: 'We’ll stay up a little longer.', matched: true };
       return {
         reply: `Already wide awake and bright-eyed! Say "go to sleep" or click 🌙 DREAM anytime you want me to rest my eyes and consolidate my splats.`,
         actionSummary: '☀ ALREADY AWAKE',
@@ -254,14 +272,10 @@ export class MookBrain {
 
     const sc = this.sleepCycle;
     // Guarantee real consolidation even if woken early
-    if (!sc.nremStats && this.mook?.headBrain?.runNremSplatConsolidation) {
-      sc.nremStats = this.mook.headBrain.runNremSplatConsolidation();
-    }
-    if (!sc.remDream && this.mook?.headBrain?.runRemDreamSynthesis) {
-      sc.remDream = this.mook.headBrain.runRemDreamSynthesis();
-    }
-    if (!sc.mushDream && this.mush?.headBrain?.consolidateDream) {
-      sc.mushDream = this.mush.headBrain.consolidateDream();
+    if (!sc.interests) {
+      sc.nremStats ??= this.mook?.headBrain?.runNremSplatConsolidation?.();
+      sc.remDream ??= this.mook?.headBrain?.runRemDreamSynthesis?.();
+      sc.mushDream ??= this.mush?.headBrain?.consolidateDream?.();
     }
 
     const stats = sc.nremStats || { prunedMemories: 0, mergedDuplicates: 0, consolidatedEngrams: 0, boostedSynapses: 0 };
@@ -275,6 +289,7 @@ export class MookBrain {
     this.mook?.setSleeping?.(false, { wakePos: spots?.mookHome || null });
     this.mush?.setSleeping?.(false, { wakePos: spots?.mushHome || null });
     this.vision?.setSleepState?.({ sleeping: false, stage: 'awake' });
+    sc.interests?.sleepStage('awake');
     this.mook?.headBrain?.setSleepStage?.('awake', { progress: 0 });
     this.museum?.cabin?.setDreamAmbience?.(0, false);
 
@@ -290,6 +305,7 @@ export class MookBrain {
     this.mook?.triggerEureka?.(2.0);
     this.curator?.setMookState?.(3);
 
+    if (sc.interests) return sc.interests.wake(sc.interestReplay ?? {});
     const nremSummary = `NREM consolidated my splats (pruned ${stats.prunedMemories}, merged ${stats.mergedDuplicates + (stats.consolidatedEngrams || 0)}, strengthened ${stats.boostedSynapses} synapses) and reset my Visual Load to 0%`;
     const dreamLine = dream
       ? `In REM I dreamed "${dream.title}" — ${dream.summary}`
@@ -444,10 +460,12 @@ export class MookBrain {
     // If the Visitor attached/dropped an image, feed it directly into Mook's Visual Cortex (V1) & 3D preview easel!
     if (imageAnalysis) {
       this.lastSharedImage = imageAnalysis;
+      this.mook?.headBrain?.studioCortex?.rememberDrawing(imageAnalysis);
       this.museum?.showVisitorImageFrame?.(
         imageAnalysis.dataUrl,
         imageAnalysis.hintTitle || imageAnalysis.primaryColor?.name || 'Visitor Image',
-        this.mook?.group.position
+        this.mook?.group.position,
+        imageAnalysis.studioReferenceId
       );
       if (this.mook?.headBrain) {
         this.mook.headBrain.updateVisualField(imageAnalysis.v1Strip, {

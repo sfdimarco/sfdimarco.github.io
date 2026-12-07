@@ -18,6 +18,7 @@
  */
 
 import * as THREE from 'three';
+import { studyGrid } from './gallery-studies.js';
 
 const EYE_W = 128;
 const EYE_H = 96;
@@ -341,7 +342,20 @@ export class MookVisionEngine {
     if (!visible) return null;
     const { candidate, projection } = visible;
     if (projection.retinaPct < 2 || projection.foveaDist > (forPlanning ? 0.57 : 0.46)) return null;
-    return this._sampleSubject(candidate, projection, this.artistSight.swatches, this.artistSight.lightMood);
+    const observation = this._sampleSubject(candidate, projection, this.artistSight.swatches, this.artistSight.lightMood);
+    if (!forPlanning && projection.fullyFramed) {
+      const { u0, v0, u1, v1 } = projection;
+      if ((u1 - u0) * EYE_W >= 20 && (v1 - v0) * EYE_H >= 20) {
+        const rgb = this._eyeRgbTopDown;
+        observation.detailGrid = studyGrid((x, y) => {
+          const col = Math.min(EYE_W - 1, Math.floor((u0 + x * (u1 - u0)) * EYE_W));
+          const row = Math.min(EYE_H - 1, Math.floor((v0 + y * (v1 - v0)) * EYE_H));
+          const i = (row * EYE_W + col) * 3;
+          return [rgb[i], rgb[i + 1], rgb[i + 2]];
+        }, 16);
+      }
+    }
+    return observation;
   }
 
   _sampleSubject(candidate, projection, swatches, lightMood) {
@@ -680,17 +694,19 @@ export class MookVisionEngine {
     // so every GEO_SPLAT sculpture renders razor-sharp & true-to-proportion instead of giant 28px ink blobs!
     const mainH = Math.max(240, renderer.domElement?.clientHeight || 800);
     const eyeRatioScale = (EYE_H / mainH) * 1.32;
-    const savedUniforms = [];
+    const savedUniforms = new Map();
     const scaleSplatMat = (mat) => {
       if (mat?.uniforms?.uPixelRatio) {
-        const orig = mat.uniforms.uPixelRatio.value;
-        savedUniforms.push([mat.uniforms.uPixelRatio, orig]);
-        mat.uniforms.uPixelRatio.value = Math.max(0.14, orig * eyeRatioScale);
+        const ratio = mat.uniforms.uPixelRatio;
+        if (savedUniforms.has(ratio)) return;
+        savedUniforms.set(ratio, ratio.value);
+        ratio.value = Math.max(0.14, ratio.value * eyeRatioScale);
       }
     };
     for (const entry of this.museum.exhibitMeshes?.values() || []) {
       scaleSplatMat(entry?.splatObj?.material);
     }
+    for (const subject of this.museum.freeSplatSubjects || []) scaleSplatMat(subject.material);
     scaleSplatMat(this.mush?.splatObj?.material);
     scaleSplatMat(this.visitor?.splatObj?.material);
     scaleSplatMat(this.museum.workshop?.activeSculpture?.material);
@@ -1210,8 +1226,8 @@ export class MookVisionEngine {
     if (this.museum.visitorPhotoGroup) {
       const fp = this.museum.visitorPhotoGroup.position;
       candidates.push({
-        id: 'visitor-photo',
-        name: 'The Image You Showed Me',
+        id: this.museum.visitorPhotoGroup.userData.studyId ?? 'visitor-photo',
+        name: this.museum.visitorPhotoGroup.userData.studyTitle ?? 'The Image You Showed Me',
         kind: 'visitor-image',
         pos: new THREE.Vector3(fp.x, 1.6, fp.z),
         centerY: 1.62,

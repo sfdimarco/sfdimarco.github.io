@@ -44,6 +44,11 @@ export class MookEntity {
 
     // Live creative gestures, celebrations & show-canon physical tics
     this.paintingTimer = 0;
+    this.eatTimer = 0;
+    this.brushAim = new THREE.Vector3();
+    this.brushRest = new THREE.Vector3(-0.02, -0.69, 0.46).normalize();
+    this.brushRotation = new THREE.Quaternion();
+    this.brushAngles = new THREE.Euler();
     this.easelBrushTimer = 0;
     this.sculptTimer = 0;
     this.fixTimer = 0;
@@ -183,6 +188,25 @@ export class MookEntity {
     this.brushGroup.visible = false;
     this.handSocketR.add(this.brushGroup);
 
+    this.snackGroup = new THREE.Group();
+    const pastry = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.13, 0.042),
+      new THREE.MeshStandardMaterial({ color: 0xc68b53, roughness: 0.92 }));
+    pastry.position.set(0, -0.01, 0.13);
+    this.snackGroup.add(pastry);
+    this.snackIcing = new THREE.Mesh(new THREE.BoxGeometry(0.151, 0.103, 0.009),
+      new THREE.MeshStandardMaterial({ color: 0xffc5ce, roughness: 0.82 }));
+    this.snackIcing.position.set(0, -0.01, 0.154);
+    this.snackGroup.add(this.snackIcing);
+    for (const [x, y] of [[-0.048, 0.018], [0.023, 0.008], [-0.01, -0.03], [0.053, -0.034]]) {
+      const sprinkle = new THREE.Mesh(new THREE.SphereGeometry(0.006, 6, 4),
+        new THREE.MeshBasicMaterial({ color: 0xdb405d }));
+      sprinkle.position.set(x, y, 0.16);
+      this.snackIcing.add(sprinkle);
+      sprinkle.position.sub(this.snackIcing.position);
+    }
+    this.snackGroup.visible = false;
+    this.handSocketR.add(this.snackGroup);
+
     // Sculpting Mallet
     this.malletGroup = new THREE.Group();
     const mStick = new THREE.Mesh(
@@ -305,6 +329,11 @@ export class MookEntity {
     if (this.brushGroup) this.brushGroup.visible = true;
   }
 
+  startEating(foodId) {
+    this.eatTimer = 1.9;
+    this.snackIcing.visible = foodId === 'poptart';
+  }
+
   startSculpting(duration = 2.4) {
     this.sculptTimer = duration;
     this.paintingTimer = 0;
@@ -336,6 +365,8 @@ export class MookEntity {
       this.waypoints.length > 0 ||
       this.paintingTimer > 0 ||
       this.easelBrushTimer > 0 ||
+      this.easelStrokeActive ||
+      this.eatTimer > 0 ||
       this.sculptTimer > 0 ||
       this.fixTimer > 0 ||
       this.haloPlayTimer > 0 ||
@@ -661,12 +692,16 @@ export class MookEntity {
     let headZ = 0;
     let armRX = 0;
     let armRZ = 0;
+    let armRY = 0;
     let armLX = 0;
     let armLZ = 0;
     let legRX = 0;
     let legLX = 0;
 
     const liveDrawing = Boolean(drawCursor?.isDrawing && !isWalking);
+    this.easelStrokeActive = liveDrawing;
+    this.eatTimer = Math.max(0, this.eatTimer - dt);
+    this.snackGroup.visible = this.eatTimer > 0.68 && !this.isSleeping && !isWalking;
 
     if (this.isSleeping) {
       // True restorative sleep pose — lying peacefully on Mook's red/teal cabin quilt!
@@ -747,6 +782,17 @@ export class MookEntity {
       headX = 0.22;
       headY = Math.sin(elapsedTime * 3.1) * 0.16;
       bodyY = Math.max(0, slap) * 0.035;
+    } else if (this.eatTimer > 0 && !isWalking) {
+      const elapsed = 1.9 - this.eatTimer;
+      const lift = THREE.MathUtils.smoothstep(elapsed, 0.1, 0.86)
+        * (1 - THREE.MathUtils.smoothstep(elapsed, 1.22, 1.74));
+      const chew = Math.sin(elapsed * 23) * THREE.MathUtils.smoothstep(elapsed, 1.14, 1.35);
+      armRX = -0.52 - 1.56 * lift;
+      armRZ = -0.17 + lift * 0.48;
+      headX = lift * (0.22 + chew * 0.045);
+      headZ = -0.08 * lift;
+      torsoX = lift * 0.06;
+      armLX = -0.42 - lift * 0.15;
     } else if (this.paintingTimer > 0) {
       // Wall rolling: Right arm reaches high & sweeps up/down with the paint roller!
       this.paintingTimer = Math.max(0, this.paintingTimer - dt);
@@ -769,6 +815,15 @@ export class MookEntity {
       }
       armRX = -1.38 - v * (0.42 + motor.rightHandDrive * 0.15);
       armRZ = -0.12 + u * 0.45;
+      if (drawCursor?.target) {
+        this.brushAim.copy(drawCursor.target);
+        this.torsoPivot.worldToLocal(this.brushAim).sub(this.armRPivot.position).normalize();
+        this.brushRotation.setFromUnitVectors(this.brushRest, this.brushAim);
+        this.brushAngles.setFromQuaternion(this.brushRotation);
+        armRX = THREE.MathUtils.clamp(this.brushAngles.x, -2.55, 0.25);
+        armRY = THREE.MathUtils.clamp(this.brushAngles.y, -0.7, 0.7);
+        armRZ = THREE.MathUtils.clamp(this.brushAngles.z, -0.92, 0.92);
+      }
       armLX = -0.52;
       armLZ = 0.22;
       torsoX = 0.08;
@@ -876,7 +931,7 @@ export class MookEntity {
       headX += think * 0.17;
       headZ += think * 0.12;
       torsoX += think * 0.06;
-      if (medium === 'sculpt' || medium === 'paint') {
+      if (medium === 'sculpt' || medium === 'paint' && !liveDrawing) {
         const weight = Math.min(1, lift + press);
         const paint = medium === 'paint';
         armRX += (-1.40 - lift * (paint ? 0.33 : 0.86) - armRX) * weight;
@@ -912,6 +967,7 @@ export class MookEntity {
     this.headPivot.rotation.z = lerp(this.headPivot.rotation.z, headZ);
     this.armRPivot.rotation.x = lerp(this.armRPivot.rotation.x, armRX);
     this.armRPivot.rotation.z = lerp(this.armRPivot.rotation.z, armRZ);
+    this.armRPivot.rotation.y = lerp(this.armRPivot.rotation.y, armRY);
     this.armLPivot.rotation.x = lerp(this.armLPivot.rotation.x, armLX);
     this.armLPivot.rotation.z = lerp(this.armLPivot.rotation.z, armLZ);
     this.legRPivot.rotation.x = lerp(this.legRPivot.rotation.x, legRX);

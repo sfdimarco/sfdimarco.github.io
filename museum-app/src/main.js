@@ -188,6 +188,10 @@ const brain = new MookBrain({
     renderBrainUI();
   },
 });
+brain.waitForStudioDream = fieldMode;
+const dreamButton = document.getElementById('btn-sleep-dream');
+dreamButton?.addEventListener('click', () => emitBrainResult(brain.isDreamSleeping()
+  ? brain.wakeFromDream({ early: true }) : brain.startDreamSleep()));
 
 // Restore progressive Mook paintings & merge shared Cloudflare KV / museum-state.json baseline
 const expandWingByIdx = (idx) => {
@@ -2061,6 +2065,7 @@ async function submitChatMessage() {
     );
 
     const res = observationReply ?? await brain.processMessage(text, { imageAnalysis });
+    if (!observationReply && !imageAnalysis) freeField?.hearVisitor(text);
     if (res.feedback) {
       renderInspector();
       renderNotebookUI();
@@ -2379,6 +2384,13 @@ function animate() {
   const together = mook.group.position.distanceTo(mush.group.position) < 4.2;
   life.tick(dt, mookInCabin, mushInCabin, together);
   mind.tick(dt, mookInCabin, together);
+  if (!rehearsalMode || fieldMode) {
+    brain.tickSleep(recordingMode ? Math.min(0.65, frameDelta) : dt);
+    if (dreamButton) {
+      const label = brain.isDreamSleeping() ? '☀ WAKE' : '🌙 DREAM';
+      if (dreamButton.textContent !== label) dreamButton.textContent = label;
+    }
+  }
 
   // Warm proximity wave when a visitor walks right up to say hi to Mook & Mush!
   if (proximityGreetCooldown > 0) proximityGreetCooldown -= dt;
@@ -2408,7 +2420,8 @@ function animate() {
     visionState: vision.getState(),
     craftState: craft.getState(),
   });
-  const drawCursor = museum.workshop?.getDrawCursor?.() || null;
+  const workshopCursor = museum.workshop?.getDrawCursor?.() || null;
+  const drawCursor = freeField ? freeField.mookDrawCursor(workshopCursor) : workshopCursor;
   const frameTime = performance.now();
   const movementTime = recordingMode ? Math.min(0.65, frameDelta) : dt;
   const steps = Math.max(1, Math.ceil(movementTime / 0.05));
@@ -2442,7 +2455,7 @@ if (recordingMode) {
 animate();
 if (rehearsalMode) openBrainRehearsal({ museum, mook, mush, vision, mushVision, craft, curator });
 if (fieldMode) (continuityMode || LIVING_RELEASE ? archiveReady : Promise.resolve()).then(() =>
-  openFieldRehearsal({ museum, curator, mook, mush, vision, mushVision, life, continuity: continuityMode && !STUDIO_RELEASE,
+  openFieldRehearsal({ museum, curator, mook, mush, vision, mushVision, life, brain, continuity: continuityMode && !STUDIO_RELEASE,
     livingRelease: LIVING_RELEASE && !continuityMode,
     onPauseChange: (isPaused) => {
       btnAutoBuild.textContent = isPaused ? 'PAUSED' : 'ALIVE';

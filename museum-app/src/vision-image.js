@@ -9,6 +9,7 @@
  *  - Produces an honest, richly detailed visual perception object for Mook's offline Brain AND
  *    a clean base64 payload for optional multimodal LLM vision (Gemini / OpenAI / Ollama).
  */
+import { studyGrid } from './gallery-studies.js';
 
 function rgbToHsl(r, g, b) {
   r /= 255;
@@ -136,6 +137,11 @@ export async function analyzeVisitorImage(fileOrDataUrl, filename = 'visitor-ima
   const aCtx = aCanvas.getContext('2d', { willReadFrequently: true });
   aCtx.drawImage(img, 0, 0, aw, ah);
   const { data } = aCtx.getImageData(0, 0, aw, ah);
+  const sample = (x, y) => {
+    const i = (Math.floor(y * ah) * aw + Math.floor(x * aw)) * 4;
+    const opacity = data[i + 3] / 255;
+    return [0, 1, 2].map((channel) => data[i + channel] * opacity + 255 * (1 - opacity));
+  };
 
   const buckets = new Map();
   let sumL = 0;
@@ -284,6 +290,7 @@ export async function analyzeVisitorImage(fileOrDataUrl, filename = 'visitor-ima
     avgBrightness: Number(avgL.toFixed(2)),
     avgSaturation: Number(avgSat.toFixed(2)),
     edgeDensity: Number(avgEdge.toFixed(2)),
+    grid8x8: studyGrid(sample, 8),
     v1Strip,
     visualSummary,
     paintPrompt: `${dominantColors.slice(0, 2).map((c) => c.name).join(' and ')} ${hintTitle || styleGuess}`,

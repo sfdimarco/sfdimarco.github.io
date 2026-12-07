@@ -48,6 +48,22 @@ export function composeSplatStudy({ observation, rhythm = 'layered', seed, W = 5
       color,
     });
   }
+  if (observation?.detailGrid?.length === 256) {
+    const detail = observation.detailGrid.map((cell, index) => ({ ...cell, index }))
+      .filter(({ fg, hex }) => fg >= 0.18 && /^#[0-9a-f]{6}$/i.test(hex));
+    if (detail.length) {
+      const passes = Math.max(72, Math.min(120, detail.length * 3));
+      for (let i = 0; i < passes; i++) {
+        const cell = detail[Math.floor(i * detail.length / passes)];
+        const u = ((cell.index % 16 + 0.2 + random() * 0.6) / 16) - 0.5;
+        const v = ((Math.floor(cell.index / 16) + 0.2 + random() * 0.6) / 16) - 0.5;
+        const radius = 3.2 + random() * 4.5;
+        marks.push({ x: W * 0.5 + u * W * 0.7 * Math.min(aspect, 1.12) + offset * v,
+          y: H * 0.49 + v * H * 0.74, radiusX: radius, radiusY: radius * (0.65 + random() * 0.29),
+          angle: random() * Math.PI, color: cell.hex, opacity: 0.45 + cell.fg * 0.36, pass: 'detail' });
+      }
+    }
+  }
   return { rhythm, marks };
 }
 

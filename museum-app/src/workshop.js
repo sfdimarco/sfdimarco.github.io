@@ -1043,7 +1043,11 @@ export class MookWorkshop {
 
   getDrawCursor() {
     if (this.activeDrawSession && !this.activeDrawSession.done) {
-      return this.activeDrawSession.cursor;
+      const cursor = this.activeDrawSession.cursor;
+      if (!cursor?.isDrawing || !this.easelMesh) return cursor;
+      this.cursorTarget ??= new THREE.Vector3();
+      this.cursorTarget.set((cursor.u - 0.5) * 1.28, (0.5 - cursor.v) * 0.96, 0.025);
+      return { ...cursor, target: this.easelMesh.localToWorld(this.cursorTarget) };
     }
     return null;
   }

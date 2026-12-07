@@ -114,7 +114,7 @@ export function chooseFieldAction(options, experiences = []) {
   return { choice, comparison, changed: choice?.action !== comparison?.action, ranked };
 }
 
-export function planFieldPiece({ actor, action, cell, sight, previous, recentForms = [], drive = 0.5, yaw = 0, purpose = null }) {
+export function planFieldPiece({ actor, action, cell, sight, previous, recentForms = [], drive = 0.5, yaw = 0, purpose = null, formWeights = {} }) {
   const signature = actor === 'mook' ? ['#e65b51', '#69d6d5', '#ffb76d'] : ['#a7df75', '#54a982', '#f3d2a0'];
   const observed = sight?.paletteHexes?.find((hex) => /^#[\da-f]{6}$/i.test(hex));
   const symmetry = sight?.symmetry ?? 0.52;
@@ -128,7 +128,7 @@ export function planFieldPiece({ actor, action, cell, sight, previous, recentFor
     arch: symmetry * 0.29 + width * 0.23 + (action === 'join' ? 0.48 : 0.08),
   };
   const motif = { 'Open arch study': 'arch', 'Woven screen': 'ribbon', 'Shade garden': 'canopy', 'Ribbon walk': 'ribbon' }[purpose];
-  const score = (form) => scores[form] + (form === motif ? 0.13 : 0)
+  const score = (form) => scores[form] + (formWeights[form] ?? 0) + (form === motif ? 0.13 : 0)
     - recentForms.filter((oldForm) => oldForm === form).length * 0.11;
   const form = Object.keys(scores).filter((option) => option !== previous?.form).sort((a, b) => score(b) - score(a))[0];
   const profile = Array.from({ length: 8 }, (_, row) => {

@@ -2342,7 +2342,7 @@ export class MuseumScene {
    * Displays an image the Visitor sent in chat on a crisp 3D brass-framed preview easel right beside Mook
    * so Mook visibly looks at the exact picture you shared!
    */
-  showVisitorImageFrame(dataUrl, title = 'Visitor Image', mookPos = null) {
+  showVisitorImageFrame(dataUrl, title = 'Visitor Image', mookPos = null, studyId = null) {
     if (!dataUrl) return;
     if (this.visitorPhotoGroup?.parent) {
       this.visitorPhotoGroup.parent.remove(this.visitorPhotoGroup);
@@ -2357,6 +2357,7 @@ export class MuseumScene {
 
       const grp = new THREE.Group();
       grp.name = 'VisitorSharedImageFrame';
+      grp.userData = { studyId, studyTitle: title };
       const brass = this._brassMat || new THREE.MeshStandardMaterial({ color: 0xc29563, roughness: 0.3, metalness: 0.75 });
       const walnut = this.archMats?.walnutMat || new THREE.MeshStandardMaterial({ color: 0x5c4230, roughness: 0.55 });
 
