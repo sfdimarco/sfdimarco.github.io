@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-06T00:00:00.000Z",
+  "paintings": [],
+  "exhibits": [],
+  "building": {
+    "wallColorId": "warm-sage",
+    "floorStyleId": "travertine",
+    "trimStyleId": "brass",
+    "skylightStyleId": "daylight",
+    "decorCount": 0,
+    "expansionCount": 0
+  },
+  "artFeedback": {}
+}

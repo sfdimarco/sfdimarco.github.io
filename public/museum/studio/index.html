@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Museum · Mook &amp; Mush — GEO_SPLAT &amp; GeoV</title>
+  <meta name="description" content="Walk Mook through the Museum on the Council's planet: 3D GEO_SPLAT autonomous curator wing + four live GeoV galleries." />
+  <meta property="og:title" content="The Museum · Mook &amp; Mush" />
+  <meta property="og:description" content="Walk Mook through the Museum: 3D GEO_SPLAT autonomous curator + every painting drawn live by GeoV." />
+  <meta property="og:image" content="https://sfdimarco.github.io/museum/poster.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="module" crossorigin src="./assets/index-BqK45HOF.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CBbiejEn.css">
+</head>
+<body>
+  <div id="canvas-container" aria-label="3D Mook Curated Museum Viewport"></div>
+
+  <aside id="brain-rehearsal" aria-label="Brain rehearsal" hidden>
+    <header><h1>Brain rehearsal</h1><p data-status>Opening rehearsal archive…</p></header>
+    <div class="rehearsal-actions">
+      <button type="button" data-first disabled>Warm encounter</button>
+      <button type="button" data-second disabled>Cool encounter and Mush’s study</button>
+      <button type="button" data-return disabled>Let both choose from memory</button>
+    </div>
+    <a data-ready hidden>Open a fresh visit</a>
+    <div data-summary></div>
+    <div data-decisions aria-live="polite"></div>
+    <div class="rehearsal-eyes" data-eye-gallery></div>
+  </aside>
+
+  <aside id="field-rehearsal" aria-label="Living splat courtyard" hidden>
+    <header>
+      <h1>Living splat courtyard</h1>
+      <p data-field-status></p>
+      <p data-field-totals aria-live="off"></p>
+      <p data-field-life hidden></p>
+      <p data-field-motion hidden></p>
+      <p data-studio-save-hint hidden></p>
+    </header>
+    <div class="rehearsal-actions">
+      <button type="button" data-field-wide>Courtyard view</button>
+      <button type="button" data-field-watch="mook">Follow Mook</button>
+      <button type="button" data-field-watch="mush">Follow Mush</button>
+      <button type="button" data-field-pause>Pause</button>
+      <button type="button" data-field-restore hidden>Restore stored piece</button>
+      <button type="button" data-field-toggle aria-expanded="true" aria-controls="field-details">Hide eyes and log</button>
+    </div>
+    <div id="field-details" data-field-details>
+      <section class="field-log" aria-label="Meadow projects and breaks" data-field-projects hidden>
+        <h2>Projects and breaks</h2>
+        <ol data-field-day></ol>
+      </section>
+      <div class="rehearsal-eyes field-eyes">
+        <figure><img data-field-eye="mook" alt="Live view from Mook’s eyes"><figcaption>Mook’s eyes</figcaption></figure>
+        <figure><img data-field-eye="mush" alt="Live view from Mush’s eyes"><figcaption>Mush’s eyes</figcaption></figure>
+      </div>
+      <section class="field-log" aria-label="Choices changed by experience"><h2>Choices changed by experience</h2><ol data-field-learning></ol></section>
+      <section class="field-log" aria-label="Recent activity"><h2>Recent activity</h2><ol data-field-trace></ol></section>
+    </div>
+  </aside>
+
+  <!-- Top HUD Bar (unified sfdimarco.github.io/museum/ archival style) -->
+  <header id="hud-top">
+    <div class="hud-brand">
+      <a class="back-link" href="/#/" title="Back to Mook &amp; Mush">← MOOK &amp; MUSH</a>
+      <span class="state-dot" id="mook-state-dot"></span>
+      <div class="brand-text">
+        <span class="brand-title">THE MUSEUM <small>GEO_SPLAT</small></span>
+        <span class="brand-status" id="mook-state-label">[0] IDLE / NEUTRAL</span>
+      </div>
+    </div>
+
+    <div class="visitor-actions" aria-label="Museum controls">
+      <button class="hud-btn visitor-action primary" id="btn-explore" aria-expanded="false" aria-controls="gallery-navigation">Explore galleries</button>
+      <button class="hud-btn visitor-action" id="btn-talk-to-mook" aria-expanded="false" aria-controls="chat-overlay">Talk to Mook</button>
+      <button class="hud-btn visitor-action" id="btn-studio-tools" aria-expanded="false" aria-controls="studio-tools">Studio tools</button>
+    </div>
+
+    <nav class="camera-presets visitor-drawer" id="gallery-navigation" aria-label="Gallery navigation" hidden>
+      <button class="hud-btn" data-preset="exterior"><b class="bit b0">🏛</b> BUILDING</button>
+      <button class="hud-btn" data-preset="gallery-1"><b class="bit b8">1000</b> GEOMETRY</button>
+      <button class="hud-btn active" data-preset="gallery-2"><b class="bit b4">0100</b> TOKENS</button>
+      <button class="hud-btn" data-preset="workshop"><b class="bit b5">🎨</b> WORKSHOP</button>
+      <button class="hud-btn" data-preset="halo"><b class="bit b2">🃏</b> HALO</button>
+      <button class="hud-btn" data-preset="cabin"><b class="bit b1">🏡</b> CABIN</button>
+      <button class="hud-btn" data-preset="gallery-3"><b class="bit b2">0010</b> MATRIX</button>
+      <button class="hud-btn" data-preset="episodes"><b class="bit b0">🎬</b> EPISODES</button>
+      <button class="hud-btn" data-preset="follow-mook"><b class="bit b1">0001</b> FOLLOW</button>
+      <button class="hud-btn geov-link" id="btn-open-portal" title="Switch to the 4-Gallery GeoV Wing"><b class="bit b0">⬡</b> GEOV</button>
+    </nav>
+
+    <div class="hud-actions visitor-drawer" id="studio-tools" role="region" aria-label="Studio tools" hidden>
+      <button class="hud-btn" id="btn-mood-meter" title="Mook &amp; Mush Mood Meter — Click to cheer them on (+10 mood)!">☺ MOOK 76% · 🍄 MUSH 78%</button>
+      <button class="hud-btn accent" id="btn-studio-points" title="Visitors gift Mook Studio Points (+20 pts)">★ 60 PTS</button>
+      <button class="hud-btn" id="btn-sculpt-now" title="Sculpt a 3D GEO_SPLAT statue in Mook's Workshop (25 pts)">🗿 SCULPT</button>
+      <button class="hud-btn" id="btn-paint-now" title="Paint a Rainbowbrain canvas on Mook's portable easel (15 pts)">🎨 PAINT</button>
+      <button class="hud-btn" id="btn-paint-walls" title="Mook repaints the museum walls (-14⚡)">🖌 WALLS</button>
+      <button class="hud-btn" id="btn-fix-now" title="Mook polishes dusty pedestals &amp; earns points (-6⚡)">🔧 FIX</button>
+      <button class="hud-btn" id="btn-renovate" title="Let Mook edit floors, trim, skylights, benches &amp; plants (-15⚡)">🏛 EDIT</button>
+      <button class="hud-btn" id="btn-expand-room" title="Build a new sunlit museum wing (80 pts)">🏗 WING</button>
+      <button class="hud-btn" id="btn-play-halo" title="Open Live Real-Time HALO Arena (Mook vs Mush or Play vs Mook!)">🃏 DUEL</button>
+      <button class="hud-btn view-btn" id="btn-first-person" title="V — Toggle Visitor 1st-Person / 3rd-Person View">👁 1ST-P</button>
+      <button class="hud-btn" id="btn-brain-view" title="B — Peek inside Mook's skull &amp; live Artist Eye-Cam!">🧠 BRAIN</button>
+      <button class="hud-btn" id="btn-sleep-dream" title="Let Mook &amp; Mush sleep &amp; dream in their Cabin (closes V1 visual gate &amp; consolidates splats)">🌙 DREAM</button>
+      <button class="hud-btn active" id="btn-autobuild" title="Toggle Mook &amp; Mush Autonomous Living Agency">ALIVE</button>
+      <button class="hud-btn" id="btn-stewardship" title="Run Stewardship Pass" style="display:none">STEWARDSHIP</button>
+      <button class="hud-btn" id="btn-toggle-notebook" title="Artist Sketchbook &amp; Learning Journal">Notebook</button>
+      <button class="hud-btn" id="btn-toggle-episodes" title="Episode Guide">Episode guide</button>
+      <button class="hud-btn" id="btn-toggle-halo" title="HALO Cards Binder">DECKS</button>
+      <button class="hud-btn" id="btn-toggle-geosplat" title="GEO_SPLAT Controls">SPLAT</button>
+      <button class="hud-btn" id="btn-toggle-inspector" title="Exhibit Inspector">INSPECT</button>
+      <button class="hud-btn" id="btn-toggle-telemetry" title="Telemetry Log">LOG</button>
+      <button class="hud-btn" id="btn-toggle-settings" title="Settings &amp; shared collection">Settings</button>
+    </div>
+  </header>
+
+  <!-- Navigation Hint (cleanly positioned below HUD so it is always visible) -->
+  <div id="nav-hint">
+    <span class="keyboard-hint">WASD to walk · Drag to look · Click doors and artwork</span>
+    <span class="touch-hint">Stick to walk · Drag to look · Tap doors and artwork</span>
+  </div>
+  <div id="visitor-stick" class="visitor-stick" aria-hidden="true"><span></span></div>
+  <div id="room-toast" class="room-toast hidden" aria-live="polite"></div>
+
+  <!-- Compact Floating Artwork Plaque & Viewer Feedback Card (bottom-right, opposite chat) -->
+  <section id="art-feedback-card" class="art-feedback-card hidden" aria-label="Artwork Plaque and Mook Feedback">
+    <div class="art-fb-head">
+      <span id="art-fb-badge" class="art-fb-badge">MOOK'S ARTWORK</span>
+      <button type="button" class="mini-btn" id="btn-art-fb-close" title="Close artwork plaque">✕</button>
+    </div>
+    <div class="art-fb-main">
+      <img id="art-fb-thumb" class="art-fb-thumb hidden" alt="Artwork preview" />
+      <div class="art-fb-info">
+        <h3 id="art-fb-title">Artwork Title</h3>
+        <div id="art-fb-meta" class="art-fb-meta">Artist · Medium</div>
+        <p id="art-fb-note" class="art-fb-note"></p>
+      </div>
+    </div>
+    <div class="art-fb-like-row">
+      <button type="button" id="btn-art-like" class="art-like-btn" title="Like this artwork to reinforce Mook's Splat Brain!">
+        <span class="art-like-heart">♡</span>
+        <span id="art-like-label">Like Art</span>
+        <span id="art-like-count" class="art-like-count">0</span>
+      </button>
+      <span class="art-fb-hint">Trains Mook's Splat Brain</span>
+    </div>
+    <div class="art-fb-tags-label">GIVE SPECIFIC FEEDBACK TO MOOK'S ART CORTEX</div>
+    <div id="art-fb-tags" class="art-fb-tags">
+      <button type="button" class="art-tag-btn" data-art-tag="colors" title="Tell Mook you love the colors">🎨 Colors</button>
+      <button type="button" class="art-tag-btn" data-art-tag="shape" title="Tell Mook you love the shape &amp; proportions">📐 Shape</button>
+      <button type="button" class="art-tag-btn" data-art-tag="detail" title="Tell Mook you love the form &amp; detail">✨ Detail</button>
+      <button type="button" class="art-tag-btn" data-art-tag="balance" title="Tell Mook you love the composition balance">⚖ Balance</button>
+      <button type="button" class="art-tag-btn is-critique" data-art-tag="refine" title="Constructive nudge: ask Mook to sharpen this next time">💡 Refine</button>
+    </div>
+    <div id="art-fb-status" class="art-fb-status hidden"></div>
+    <div class="art-fb-actions">
+      <button type="button" class="mini-btn" id="btn-art-look" title="Have Mook walk over and inspect this piece with his Eye-Cam">👁 Mook Look</button>
+      <button type="button" class="mini-btn" id="btn-art-study" title="Have Mook paint a study inspired by this piece">🎨 Study Paint</button>
+      <button type="button" class="mini-btn" id="btn-art-sculpt" title="Have Mook sculpt a 3D piece inspired by this">🗿 Sculpt Inspired</button>
+    </div>
+  </section>
+
+  <!-- Right Side Drawer: Mook & Mush Living 3D GEO_SPLAT Brains -->
+  <aside id="panel-brain" class="side-panel wide hidden" aria-label="Mook and Mush Living 3D GEO_SPLAT Brains">
+    <div class="panel-header">
+      <h2 id="brain-panel-title">🧠 MOOK'S BRAIN</h2>
+      <div class="panel-header-actions">
+        <button class="mini-btn accent-mini" id="btn-brain-run" title="Fire the highest-charged Motor Neuron inside Mook's skull">▶ Run</button>
+        <button class="mini-btn" id="btn-brain-fill-goal" title="Let Mook pick a real museum gap or old question and fill it himself!">🎯 Goal</button>
+        <button class="mini-btn" id="btn-brain-think" title="Turn on Broca's Area for a live internal monologue thought">💭 Think</button>
+        <button class="mini-btn" id="btn-brain-synth" title="Grow a new GEO_SPLAT neuron inside Mook's skull">⚡ +Node</button>
+        <button class="mini-btn" id="btn-brain-brooch" title="Fidget with Mom's silver brooch to calm chartreuse mind noodles">✦ Brooch</button>
+        <button class="mini-btn close-panel" data-close="panel-brain">✕</button>
+      </div>
+    </div>
+    <!-- Dual Splat Brain Switcher: Mook's Skull Cutaway vs Mush's Mushroom Cap Cutaway -->
+    <div class="brain-switcher-bar">
+      <button type="button" class="brain-switch-btn active" id="btn-brain-tab-mook">🧠 MOOK'S SPLAT BRAIN</button>
+      <button type="button" class="brain-switch-btn" id="btn-brain-tab-mush">🍄 MUSH'S SPLAT BRAIN</button>
+    </div>
+    <!-- Fixed, non-shifting Memory Box pinned right below header so it focuses on the first click every time -->
+    <form id="brain-grow-form" class="brain-grow-form brain-grow-pin" autocomplete="off">
+      <input type="text" id="brain-grow-input" placeholder="Teach Mook a permanent fact (e.g. 3 is yellow, my name is Joystick)..." />
+      <button type="submit" id="btn-brain-wire" class="mini-btn accent-mini">Wire In</button>
+    </form>
+    <div class="panel-body">
+      <div id="mook-brain-view-body">
+        <div id="brain-stats-grid" class="brain-stats-grid"></div>
+        <div id="brain-body-goals" class="brain-body-card"></div>
+        <div id="brain-dream-card" class="brain-dream-card"></div>
+        <div id="brain-art-mastery" class="brain-art-card"></div>
+        <div class="v1-radar-card">
+          <div class="v1-radar-head">
+            <span>👁 EYE-CAM → V1 SPLAT BRAIN</span>
+            <span id="v1-radar-status">CLEAR · 4.6m</span>
+          </div>
+          <div class="v1-vision-grid">
+            <div class="eye-cam-wrap">
+              <canvas id="mook-eye-canvas" width="128" height="96" aria-label="Mook Live 3D Eye View"></canvas>
+              <div id="mook-eye-swatches" class="eye-swatch-row"></div>
+            </div>
+            <div class="v1-radar-wrap">
+              <canvas id="v1-radar-canvas" width="210" height="72" aria-label="Mook Live V1 Visual Cortex Field"></canvas>
+              <div id="mook-fovea-label" class="fovea-readout">FOVEA: SCANNING...</div>
+            </div>
+          </div>
+        </div>
+        <div id="brain-wm-strip" class="brain-wm-strip"></div>
+        <div class="brain-section-label">MOTOR STRIP OUTPUTS (CLICK TO FIRE · + / − HEBBIAN WEIGHTS)</div>
+        <div id="brain-motor-grid" class="brain-motor-grid"></div>
+        <div class="brain-section-label">HUMAN CORTICAL REGIONS &amp; HIPPOCAMPAL MEMORIES (CLICK TO FIRE)</div>
+        <div id="brain-node-list" class="brain-node-list"></div>
+      </div>
+      <div id="mush-brain-view-body" class="hidden"></div>
+    </div>
+  </aside>
+
+  <!-- Full-Table Modal Overlay: Canonical HALO Aliquid Nihil Live Arena -->
+  <section id="panel-halo-match" class="halo-modal-panel hidden" aria-label="Canonical HALO Aliquid Nihil Live Table">
+    <div class="halo-modal-header">
+      <div class="halo-modal-title">
+        <span>✦ HALO ALIQUID NIHIL</span>
+        <span class="halo-modal-sub">7 RINGS · 3×3 LANE GRID · LIVE SPLAT BRAIN TABLE</span>
+      </div>
+      <div class="panel-header-actions">
+        <a class="mini-btn" href="https://sfdimarco.github.io/#/halo" target="_blank" rel="noopener" title="Open full HALO Codex &amp; Draft Night on sfdimarco.github.io">🌌 Codex</a>
+        <button class="mini-btn close-panel" data-close="panel-halo-match" title="Return to 3D Museum">✕ Close</button>
+      </div>
+    </div>
+    <div id="halo-table-root" class="halo-table-root"></div>
+  </section>
+
+  <!-- Right Side Drawer: Mook's Artist Sketchbook & Learning Notebook -->
+  <aside id="panel-notebook" class="side-panel wide hidden" aria-label="Mook's Artist Sketchbook & Notebook">
+    <div class="panel-header">
+      <h2>📓 MOOK'S SKETCHBOOK &amp; NOTEBOOK</h2>
+      <div class="panel-header-actions">
+        <button class="mini-btn" id="btn-practice-sketch" title="Free easel practice to explore techniques &amp; gain Painting XP">✏ Practice Sketch</button>
+        <button class="mini-btn" id="btn-mook-speak" title="Have Mook share a thought or ask you a question in chat">💬 Ask Mook</button>
+        <button class="mini-btn close-panel" data-close="panel-notebook">✕</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div id="notebook-skills" class="notebook-skills"></div>
+      <div id="notebook-topics" class="notebook-topics"></div>
+      <div id="notebook-entries" class="notebook-entries"></div>
+    </div>
+  </aside>
+
+  <!-- Right Side Drawer: Season 1 Episode Exhibitions (Ep. 1–17) -->
+  <aside id="panel-episodes" class="side-panel wide hidden" aria-label="Season 1 Episode Exhibitions">
+    <div class="panel-header">
+      <h2>SEASON 1 EXHIBITIONS (EP. 1–17)</h2>
+      <div class="panel-header-actions">
+        <button class="mini-btn" id="btn-enter-ep-wing" title="Fly into Season 1 Wing">Enter Wing</button>
+        <button class="mini-btn close-panel" data-close="panel-episodes">✕</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="halo-toolbar">
+        <input type="text" id="episode-search" placeholder="Search episodes, cast, artifacts (e.g. Cloud Sheep, Leo, Fhat)..." />
+      </div>
+      <div id="episode-guide-stats" class="field-hint">17 bespoke GEO_SPLAT exhibitions in the North Wing</div>
+      <div id="episode-guide-list" class="episode-guide-list"></div>
+    </div>
+  </aside>
+
+  <!-- Right Side Drawer: ALL HALO CARDS Binder -->
+  <aside id="panel-halo" class="side-panel wide hidden" aria-label="HALO Cards Binder">
+    <div class="panel-header">
+      <h2>HALO CARDS BINDER</h2>
+      <div class="panel-header-actions">
+        <button class="mini-btn close-panel" data-close="panel-halo">✕</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="halo-toolbar">
+        <select id="halo-deck-select"></select>
+        <input type="text" id="halo-search" placeholder="Search cards, decks, Kip, Lo..." />
+      </div>
+      <div id="halo-stats" class="field-hint">Loading all HALO decks…</div>
+      <div id="halo-grid" class="halo-grid"></div>
+    </div>
+  </aside>
+
+  <!-- Right Side Drawer: Geo-to-Geo Node Splat System -->
+  <aside id="panel-geosplat" class="side-panel hidden" aria-label="Geo-Splat Node Tree">
+    <div class="panel-header">
+      <h2>GEO_SPLAT Node Tree</h2>
+      <div class="panel-header-actions">
+        <button class="mini-btn close-panel" data-close="panel-geosplat">✕</button>
+      </div>
+    </div>
+    <div class="panel-body settings-form">
+      <section class="settings-section">
+        <h3>Pipeline: .geo Handle → Node Tree → Splats</h3>
+        <p class="field-hint" id="geosplat-stats">Handles → Splats live telemetry</p>
+        <label class="field-group">
+          <span>Render Mode</span>
+          <select id="splat-mode">
+            <option value="splats">Geo-Splat Points (Zero Polygons)</option>
+            <option value="hybrid">Hybrid (Splats + .geo Handles)</option>
+            <option value="handles">Source .geo Handles Only</option>
+          </select>
+        </label>
+        <label class="field-group">
+          <span>Ink Edge Silhouette (<span id="splat-ink-val">0.30</span>)</span>
+          <input type="range" id="splat-ink" min="0.0" max="0.65" step="0.02" value="0.30" />
+        </label>
+        <label class="field-group">
+          <span>Splat Size (<span id="splat-size-val">0.065</span>)</span>
+          <input type="range" id="splat-size" min="0.02" max="0.14" step="0.005" value="0.065" />
+        </label>
+        <label class="field-group">
+          <span>Fuzz (<span id="splat-fuzz-val">0.008</span>)</span>
+          <input type="range" id="splat-fuzz" min="0.0" max="0.045" step="0.002" value="0.008" />
+        </label>
+        <label class="field-group">
+          <span>Density (<span id="splat-density-val">1100</span> pts/m²)</span>
+          <input type="range" id="splat-density" min="350" max="2200" step="150" value="1100" />
+        </label>
+      </section>
+      <section class="settings-section">
+        <h3>Autonomous .geo Builder</h3>
+        <p class="field-hint">
+          Mook can compose new .geo handles (solids + limbs → splats) from chat prompts or autonomously from live Matrix resonance.
+        </p>
+        <button class="hud-btn accent" id="btn-build-now" type="button">✦ Build Autonomous .geo Now</button>
+      </section>
+      <section class="settings-section">
+        <h3>Existing 4-Gallery GeoV Museum</h3>
+        <p class="field-hint">
+          Your live 4-gallery GeoV Museum on the Council's planet is linked directly from the HUD so both environments stay connected.
+        </p>
+        <a class="hud-btn geov-link" href="https://sfdimarco.github.io/museum/" target="_blank" rel="noopener noreferrer">
+          ↗ Open sfdimarco.github.io/museum/
+        </a>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Right Side Drawer: State Inspector -->
+  <aside id="panel-inspector" class="side-panel hidden" aria-label="Curatorial State Inspector">
+    <div class="panel-header">
+      <h2>Curatorial Inspector</h2>
+      <div class="panel-header-actions">
+        <button class="mini-btn" id="btn-export-state" title="Export JSON State">Export</button>
+        <button class="mini-btn danger" id="btn-reset-state" title="Reset Museum State">Reset</button>
+        <button class="mini-btn close-panel" data-close="panel-inspector">✕</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="palette-legend" id="palette-legend"></div>
+      <div id="exhibit-list" class="exhibit-list"></div>
+    </div>
+  </aside>
+
+  <!-- Right Side Drawer: Telemetry Feed -->
+  <aside id="panel-telemetry" class="side-panel hidden" aria-label="Stewardship Telemetry">
+    <div class="panel-header">
+      <h2>Stewardship Telemetry</h2>
+      <div class="panel-header-actions">
+        <button class="mini-btn close-panel" data-close="panel-telemetry">✕</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div id="telemetry-list" class="telemetry-list"></div>
+    </div>
+  </aside>
+
+  <!-- Right Side Drawer: Voice & LLM Settings -->
+  <aside id="panel-settings" class="side-panel hidden" aria-label="Voice and Brain Settings">
+    <div class="panel-header">
+      <h2>Voice &amp; Brain Settings</h2>
+      <div class="panel-header-actions">
+        <button class="mini-btn close-panel" data-close="panel-settings">✕</button>
+      </div>
+    </div>
+    <div class="panel-body settings-form">
+      <section class="settings-section">
+        <h3>Speech Synthesis (Web Speech API)</h3>
+        <label class="field-row checkbox-row">
+          <input type="checkbox" id="voice-enabled" checked />
+          <span>Enable Mook Voice Output</span>
+        </label>
+        <label class="field-group">
+          <span>Voice</span>
+          <select id="voice-select"></select>
+        </label>
+        <label class="field-group">
+          <span>Pitch (<span id="voice-pitch-val">0.85</span>)</span>
+          <input type="range" id="voice-pitch" min="0.4" max="1.8" step="0.05" value="0.85" />
+        </label>
+        <label class="field-group">
+          <span>Rate (<span id="voice-rate-val">1.0</span>)</span>
+          <input type="range" id="voice-rate" min="0.6" max="1.6" step="0.05" value="1.0" />
+        </label>
+        <button class="hud-btn" id="btn-test-voice" type="button">Test Voice</button>
+      </section>
+
+      <section class="settings-section">
+        <h3>Intelligence Bridge (Optional LLM)</h3>
+        <p class="field-hint">
+          Leave on Offline for the deterministic curatorial parser, or connect Ollama / Gemini / OpenAI for live persona dialogue backed by the museum JSON state.
+        </p>
+        <label class="field-group">
+          <span>Provider</span>
+          <select id="llm-provider">
+            <option value="offline">Offline (Deterministic Parser)</option>
+            <option value="ollama">Local Ollama</option>
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai">OpenAI-Compatible API</option>
+          </select>
+        </label>
+        <label class="field-group" id="llm-endpoint-group">
+          <span>Endpoint URL</span>
+          <input type="text" id="llm-endpoint" placeholder="http://localhost:11434/api/chat" />
+        </label>
+        <label class="field-group" id="llm-apikey-group">
+          <span>API Key (stored locally in browser)</span>
+          <input type="password" id="llm-apikey" placeholder="Paste API key..." autocomplete="off" />
+        </label>
+        <label class="field-group" id="llm-model-group">
+          <span>Model</span>
+          <input type="text" id="llm-model" placeholder="llama3.2 / gemini-2.5-flash / gpt-4o-mini" />
+        </label>
+        <button class="hud-btn accent" id="btn-save-settings" type="button">Save Settings</button>
+        <span id="settings-status" class="settings-status"></span>
+      </section>
+
+      <section class="settings-section">
+        <h3>Shared collection</h3>
+        <p class="field-hint">
+          The published collection loads for everyone. Your conversation, artwork feedback, and changes during the visit save in this browser. A collection export contains artwork, titles, and gallery details.
+        </p>
+        <label class="field-group">
+          <span>Public collection URL</span>
+          <input type="url" id="archive-sync-url" placeholder="https://example.org/museum-state.json" />
+        </label>
+        <div class="panel-header-actions" style="flex-wrap: wrap; gap: 6px; margin-top: 6px;">
+          <button class="hud-btn accent" id="btn-save-archive-url" type="button">Save and load collection</button>
+          <button class="hud-btn" id="btn-download-snapshot" type="button">Download collection</button>
+        </div>
+        <div id="archive-sync-status" class="settings-status" style="display:block; margin-left:0; margin-top:6px;"></div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Live Embedded Portal to the 4-Gallery GeoV Wing (./geov.html) -->
+  <div id="geov-portal-modal" class="portal-modal hidden" role="dialog" aria-label="4-Gallery GeoV Museum Wing">
+    <div class="portal-chrome">
+      <span class="portal-title">THE MUSEUM · MOOK &amp; MUSH — 4-GALLERY GEOV WING (THE COUNCIL'S PLANET)</span>
+      <div class="portal-actions">
+        <a class="mini-btn" href="./geov.html" target="_blank" rel="noopener noreferrer">↗ Full Window</a>
+        <button class="mini-btn danger" id="btn-close-portal">← Back to 3D GEO_SPLAT Wing</button>
+      </div>
+    </div>
+    <iframe id="geov-portal-frame" title="4-Gallery GeoV Museum Wing" loading="lazy"></iframe>
+  </div>
+
+  <!-- Episode Screening & Curatorial Plaque Modal -->
+  <div id="episode-modal" class="episode-modal hidden" role="dialog" aria-label="Episode Exhibition Screening">
+    <div class="episode-modal-card">
+      <div class="episode-modal-chrome">
+        <div class="episode-modal-heading">
+          <span class="state-pill" id="ep-modal-dot"></span>
+          <span id="ep-modal-tag">EPISODE 01</span>
+          <strong id="ep-modal-title">DOWNHILL!</strong>
+        </div>
+        <div class="portal-actions">
+          <button class="mini-btn" id="btn-ep-prev">← Prev</button>
+          <button class="mini-btn" id="btn-ep-next">Next →</button>
+          <button class="mini-btn" id="btn-ep-visit-bay">Visit 3D Bay</button>
+          <a class="mini-btn" id="btn-ep-youtube" href="#" target="_blank" rel="noopener noreferrer">↗ YouTube</a>
+          <button class="mini-btn danger" id="btn-close-episode-modal">✕ Close</button>
+        </div>
+      </div>
+      <div class="episode-modal-body">
+        <div class="episode-video-wrap">
+          <iframe
+            id="ep-modal-iframe"
+            title="Mook &amp; Mush Episode Screening"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="episode-plaque-panel">
+          <div class="ep-plaque-sub" id="ep-modal-subtitle"></div>
+          <div class="ep-plaque-meta" id="ep-modal-meta"></div>
+          <p class="ep-plaque-synopsis" id="ep-modal-synopsis"></p>
+          <div class="ep-plaque-artifact">
+            <span class="ep-artifact-label">GEO_SPLAT CENTERPIECE ARTIFACT</span>
+            <strong id="ep-modal-artifact-title"></strong>
+            <p id="ep-modal-artifact-note"></p>
+          </div>
+          <div class="ep-plaque-cast" id="ep-modal-cast"></div>
+          <blockquote class="ep-mook-quote" id="ep-modal-quote"></blockquote>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact Collapsible Bottom-Left Chat Dock + Broca's Area Monologue + Image Vision Upload -->
+  <section id="chat-overlay" aria-label="Chat with Mook" class="hidden">
+    <div id="inner-voice-bar" class="inner-voice-bar" aria-live="polite">
+      <div class="inner-voice-meta">
+        <span class="inner-voice-dot" id="inner-voice-dot"></span>
+        <span class="inner-voice-tag" id="inner-voice-tag">💭 BROCA · STANDBY</span>
+        <button type="button" class="mini-btn inner-whisper-btn" id="btn-whisper-inner" title="Toggle soft spoken audio for Mook's internal monologue">🔇</button>
+        <button type="button" class="mini-btn inner-whisper-btn" id="btn-chat-expand" title="Expand chat size">⤢</button>
+        <button type="button" class="mini-btn inner-whisper-btn" id="btn-chat-collapse" aria-label="Minimize chat" title="Minimize chat">−</button>
+      </div>
+      <div class="inner-voice-text" id="inner-voice-text">Quietly observing the sunlit gallery...</div>
+    </div>
+    <div id="chat-log" class="chat-log"></div>
+    <div id="chat-image-preview" class="chat-image-preview hidden">
+      <img id="chat-image-thumb" alt="Attached image preview" />
+      <span id="chat-image-name" class="chat-image-name">image.png</span>
+      <button type="button" id="btn-chat-image-clear" class="mini-btn danger" title="Remove attached image">✕</button>
+    </div>
+    <form id="chat-form" class="chat-form" autocomplete="off">
+      <input type="file" id="chat-image-input" accept="image/*" hidden />
+      <button type="button" id="btn-chat-image" class="chat-image-btn" title="Show Mook an image (or drag &amp; drop / Ctrl+V)">📷</button>
+      <input
+        id="chat-input"
+        type="text"
+        aria-label="Message to Mook"
+        placeholder='Talk to Mook, ask where he is, or drop an image...'
+      />
+      <button type="submit" id="chat-send">Send</button>
+    </form>
+  </section>
+
+</body>
+</html>
