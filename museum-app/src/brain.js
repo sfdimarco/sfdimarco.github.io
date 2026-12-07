@@ -21,6 +21,7 @@ import {
 import { GITHUB_MUSEUM_CATALOG } from './github-museum.js';
 import { EPISODES_1_17, getEpisodeByNumber } from './episodes-data.js';
 import { EXPAND_COST, PAINT_COST, SCULPT_COST } from './workshop.js';
+import { artworkTitleKey, readArtSpeech } from './mook-art-speech.js';
 import {
   detectPraise,
   ENERGY_COSTS,
@@ -445,9 +446,13 @@ export class MookBrain {
    * Main entry point for user chat messages (with optional real Visitor image perception!).
    * Returns { reply, actionSummary, stateCode }
    */
-  async processMessage(inputText, { imageAnalysis = null } = {}) {
+  async processMessage(inputText, { imageAnalysis = null, observationReply = null, focusedArt = null } = {}) {
     const text = String(inputText || '').trim();
     if (!text && !imageAnalysis) return { reply: '', actionSummary: null, stateCode: 0 };
+    if (observationReply) {
+      this.language?.rememberStudioReply(text, observationReply);
+      return observationReply;
+    }
 
     // Turn Mook naturally toward the Visitor whenever the Visitor speaks to him in the same room!
     if (this.visitor && this.mook && !this.mook.isBusy()) {
@@ -491,13 +496,13 @@ export class MookBrain {
     // Always try deterministic command execution first so explicit curatorial commands
     // execute reliably even if an LLM is configured or offline.
     const effectiveText = text || 'What do you see in this image?';
-    const deterministic = this._parseAndExecute(effectiveText, imageAnalysis);
+    const deterministic = this._parseAndExecute(effectiveText, imageAnalysis, focusedArt);
     if (deterministic?.actionSummary && deterministic.matched) {
       this.recordAction(deterministic.actionSummary.replace(/^[^\w]+/, '').toLowerCase());
     }
 
     // If offline mode or no credentials/endpoint configured, return deterministic reply directly.
-    if (this.config.provider === 'offline') {
+    if (this.config.provider === 'offline' || deterministic.splatReply) {
       return deterministic;
     }
 
@@ -1528,7 +1533,39 @@ export class MookBrain {
     }
   }
 
-  _parseAndExecute(text, imageAnalysis = null) {
+  _answerArtSpeech(text, speech, focusedArt) {
+    const target = artworkTitleKey(speech.subject);
+    const pointsToSelection = /^(?:it|(?:this|that)(?: (?:piece|artwork|painting|sculpture|drawing|one))?)$/.test(target);
+    const selected = focusedArt && this.museum?.getArtworkById?.(focusedArt.artId);
+    const art = pointsToSelection ? selected
+      : selected && artworkTitleKey(selected.title) === target ? selected
+        : target ? this.museum?.findArtworkByName?.(target, { exact: true }) : null;
+    if (speech.kind !== 'feedback') {
+      const result = this.language?.answerArtConversation?.(text, speech, art);
+      if (!result) return null;
+      if (speech.kind === 'encouragement') this.life?.adjustMood('mook', 4, 'A visitor stopped to talk about the work');
+      this.curator?.setMookState(result.stateCode);
+      this.mook?.setState(result.stateCode);
+      return result;
+    }
+
+    const head = this.mook?.headBrain;
+    head?.fireNode('wernicke', 1.12, 'Heard a request about a gallery heart.');
+    head?.fireNode('pfc', 1.12, art ? `The request refers to ${art.title}.` : 'I need a clear artwork before changing a gallery heart.');
+    const status = art && head?.getArtworkFeedback?.(art.artId);
+    if (!art || !status) {
+      return { reply: 'Which piece do you mean? You can tell me its exact title or open its plaque first.',
+        actionSummary: '🗣️ WHICH ARTWORK?', stateCode: 2, matched: true };
+    }
+    if (status.likedByMe === speech.liked) {
+      return { reply: speech.liked ? `You’ve already given ${art.title} a heart.` : `${art.title} doesn’t have a heart from you.`,
+        actionSummary: '♥ GALLERY HEART', stateCode: 2, matched: true };
+    }
+    const result = this.handleArtworkFeedback({ ...art, action: 'toggle-like' });
+    return result && { ...result, reply: speech.liked ? `I gave ${art.title} a heart for you.` : `I took your heart off ${art.title}.` };
+  }
+
+  _parseAndExecute(text, imageAnalysis = null, focusedArt = null) {
     const lower = text.toLowerCase();
 
     // Decode visitor's message into Mook's Red Book Mind Noodles & fire the matching brain lobe!
@@ -1566,6 +1603,11 @@ export class MookBrain {
     }
     if (!imageAnalysis && refImg && /\b(sculpt|build|make)\s+(?:that|this|the|from\s+that)\s*(?:image|picture|photo|one)\b/i.test(lower)) {
       return this._executeAction({ type: 'build', prompt: refImg.paintPrompt, autonomous: false });
+    }
+    if (!imageAnalysis) {
+      const speech = readArtSpeech(text);
+      const artReply = speech && this._answerArtSpeech(text, speech, focusedArt);
+      if (artReply) return { ...artReply, splatReply: true };
     }
 
     // 0-easel. Portable Easel / Canvas Relocation & Plein-Air Painting ("move your easel over here", "bring your canvas to Gallery 3", "paint what you see")
@@ -1789,59 +1831,6 @@ export class MookBrain {
         stateCode: 6,
         matched: true,
       };
-    }
-
-    // 4b-art-like. Viewer liking a specific museum painting or sculpture directly in chat ("I love TV Girl", "Like The Red | Blue Chair", "I love the colors on ...")
-    if (!text.includes('?') && /\b(like|love|adore|heart|upvote|favorite|thumbs\s+up)\b/i.test(lower)) {
-      const mLike = text.match(
-        /\b(?:i\s+(?:really\s+)?(?:like|love|adore)|like|love|heart|upvote|thumbs\s+up\s+(?:on|for))\s+(?:the\s+(?:colors?|colours?|shape|proportions?|details?|form|balance|composition)\s+(?:on|of|in)\s+)?(.{3,52})/i
-      );
-      if (mLike) {
-        const rawTarget = mLike[1].replace(/^(?:your|that|this|the)\s+/i, '').replace(/[!.,]+$/, '').trim();
-        let targetArt = this.museum?.findArtworkByName?.(rawTarget) || null;
-        if (!targetArt && /^(?:last\s+)?(?:painting|canvas|sketch)$/i.test(rawTarget)) {
-          const allP = this.museum?.exportMookPaintings?.() || [];
-          const latest = allP[allP.length - 1];
-          if (latest?.artId) targetArt = this.museum.getArtworkById(latest.artId);
-        } else if (!targetArt && /^(?:last\s+)?(?:sculpture|statue|exhibit)$/i.test(rawTarget)) {
-          const mookSculpts = (this.curator?.getExhibits?.() || []).filter((e) => e.builtByMook);
-          const latestS = mookSculpts[mookSculpts.length - 1];
-          if (latestS) targetArt = this.museum?.getArtworkById?.(`exhibit:${latestS.id}`) || null;
-        }
-        if (targetArt) {
-          let tag = null;
-          if (/\b(colors?|colours?|palette|pigment)\b/i.test(lower)) tag = 'colors';
-          else if (/\b(shape|proportions?|silhouette)\b/i.test(lower)) tag = 'shape';
-          else if (/\b(details?|form|texture|intricate)\b/i.test(lower)) tag = 'detail';
-          else if (/\b(balance|composition|framing)\b/i.test(lower)) tag = 'balance';
-
-          const curFb = this.mook.headBrain?.getArtworkFeedback?.(targetArt.artId);
-          const actionKind = tag && curFb?.likedByMe ? 'tag' : 'toggle-like';
-          let fbRes = this.handleArtworkFeedback({
-            artId: targetArt.artId,
-            title: targetArt.title,
-            kind: targetArt.kind,
-            artist: targetArt.artist,
-            action: actionKind === 'toggle-like' && curFb?.likedByMe && !tag ? 'toggle-like' : actionKind,
-            tag: actionKind === 'tag' ? tag : null,
-            pos: targetArt.pos,
-            styleMeta: targetArt.styleMeta,
-          });
-          if (tag && actionKind === 'toggle-like') {
-            fbRes = this.handleArtworkFeedback({
-              artId: targetArt.artId,
-              title: targetArt.title,
-              kind: targetArt.kind,
-              artist: targetArt.artist,
-              action: 'tag',
-              tag,
-              pos: targetArt.pos,
-              styleMeta: targetArt.styleMeta,
-            }) || fbRes;
-          }
-          if (fbRes) return fbRes;
-        }
-      }
     }
 
     // 4b-extra. Praise / Compliment boost + Style Genome reinforcement + joyful celebration hop!

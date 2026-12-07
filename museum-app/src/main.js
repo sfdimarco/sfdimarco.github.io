@@ -2064,7 +2064,7 @@ async function submitChatMessage() {
       imageAnalysis?.dataUrl || null
     );
 
-    const res = observationReply ?? await brain.processMessage(text, { imageAnalysis });
+    const res = await brain.processMessage(text, { imageAnalysis, observationReply, focusedArt: activeFeedbackArt });
     if (!observationReply && !imageAnalysis) freeField?.hearVisitor(text);
     if (res.feedback) {
       renderInspector();

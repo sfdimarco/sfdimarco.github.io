@@ -13,6 +13,7 @@ import { CanonMuseumGrounds } from './canon-grounds.js';
 import { EpisodeExhibitionWing } from './episode-wing.js';
 import { MookWorkshop } from './workshop.js';
 import { CozyLivingCabin, HaloGameStation } from './spaces.js';
+import { artworkTitleKey } from './mook-art-speech.js';
 import {
   buildBeauxArtsInterior,
   createArchitectureMaterials,
@@ -2161,7 +2162,13 @@ export class MuseumScene {
     return this.artworkRegistry.get(artId) || null;
   }
 
-  findArtworkByName(query) {
+  findArtworkByName(query, { exact = false } = {}) {
+    if (exact) {
+      const title = artworkTitleKey(query);
+      if (!title) return null;
+      const matches = [...this.artworkRegistry.values()].filter((entry) => artworkTitleKey(entry.title) === title);
+      return matches.length === 1 ? matches[0] : null;
+    }
     const q = String(query || '').trim().toLowerCase();
     if (!q) return null;
     let best = null;

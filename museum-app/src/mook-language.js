@@ -14,6 +14,7 @@
  */
 
 import { ALIEN_PALETTE } from './curator.js';
+import { refersToFocus } from './mook-art-speech.js';
 
 function pick(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -150,9 +151,74 @@ export class MookLanguageCortex {
 
     this.recentTurns = []; // Working-memory dialogue log [{ role, text, topic, memories }]
     this.lastTopic = null;
+    this.conversationFocus = null;
     this._monologueTimer = 5.5; // First spontaneous inner thought ~5.5s after load!
     this._lastMonologueText = '';
     this.onInnerMonologue = null; // Optional callback (thoughtText, sourceTag)
+  }
+
+  _rememberTurn({ text, reply, inner = '', topic = null, recalled = null }) {
+    this.lastTopic = topic;
+    this.recentTurns.push({ role: 'user', text, topic, recalled });
+    this.recentTurns.push({ role: 'mook', text: reply, inner, topic });
+    if (this.recentTurns.length > 12) this.recentTurns = this.recentTurns.slice(-12);
+  }
+
+  rememberStudioReply(text, result) {
+    if (result.conversationFocus?.title) {
+      this.conversationFocus = result.conversationFocus;
+      this.headBrain.fireNode('pfc', 1.08, `Talking with a visitor about ${this.conversationFocus.title}.`);
+      this.headBrain.pushWorkingMemory(this.conversationFocus.title);
+    }
+    if (result.reply) this._rememberTurn({ text, reply: result.reply, topic: this.conversationFocus?.title });
+  }
+
+  answerArtConversation(text, speech, namedArtwork = null) {
+    const head = this.headBrain;
+    const previous = this.conversationFocus;
+    const focus = namedArtwork ? { title: namedArtwork.title, kind: 'artwork' }
+      : refersToFocus(speech.subject, previous?.title) ? previous : null;
+    const encouraging = speech.kind === 'encouragement';
+    head.fireNode('wernicke', 1.12, `Heard a visitor ${encouraging ? 'encouraging me' : 'talking about a piece'}.`);
+    head.fireNode('pfc', 1.08);
+    if (encouraging) head.fireNode('amygdala', 1.15);
+    if (focus) {
+      this.conversationFocus = focus;
+      head.pushWorkingMemory(focus.title);
+      head.fireNode('atelier-r', 1.13);
+      head.fireNode('hippocampus', 1.13);
+      if (speech.kind === 'encouragement' || speech.kind === 'clarification') {
+        head.buildThoughtNode({
+          title: `Talking about ${focus.title}`,
+          detail: `Visitor on “${focus.title}”${focus.inspiration ? `, which I started from ${focus.inspiration}` : ''}: ${text}`,
+          parentLobeId: 'amygdala', secondLinkId: 'atelier-r', source: 'chat',
+        });
+      }
+    }
+
+    let reply;
+    if (speech.kind === 'clarification') {
+      reply = focus ? `Ah, you meant ${focus.title}. Thanks for straightening out my mind noodles.`
+        : 'Ah, I may have the wrong piece in my head. Which one did you mean?';
+    } else if (speech.kind === 'reflection') {
+      reply = focus?.inspiration ? `It started with ${focus.inspiration}. I kept thinking about it as I worked on ${focus.title}.`
+        : focus ? `I can tell you what I notice about ${focus.title}. Its starting point’s a little hazy right now.`
+          : 'Which piece are you thinking of?';
+    } else if (speech.kind === 'comparison') {
+      reply = focus ? `Oh, ${focus.title}. What caught your eye?` : 'What part made you think of it?';
+    } else if (focus?.inspiration) {
+      reply = `Thanks for looking so closely. I started ${focus.title} after looking at ${focus.inspiration}. I’m still seeing where it takes me.`;
+    } else if (focus) {
+      reply = `Thanks for spending some time with ${focus.title}. It’s good to hear what catches your eye.`;
+    } else {
+      reply = 'Thanks. I’m glad you stopped by. It’s nice to have a little company in here.';
+    }
+    const innerThought = focus ? `Keeping the visitor’s words beside ${focus.title} in my Splat Brain.`
+      : 'Listening to the visitor and keeping the conversation open.';
+    head.triggerInnerVoice(innerThought, "BROCA'S AREA · CONVERSATION", 5);
+    head.fireNode('act-talk', 1.12);
+    this._rememberTurn({ text, reply, inner: innerThought, topic: focus?.title });
+    return { reply, actionSummary: focus ? '🧠 STUDIO CONVERSATION' : '🗣️ VISITOR CHAT', stateCode: encouraging ? 3 : 2, matched: true };
   }
 
   _extractTopicPhrase(text) {
@@ -788,10 +854,7 @@ export class MookLanguageCortex {
     this.headBrain.triggerInnerVoice(innerThought, "BROCA'S AREA · THINKING & REPLYING", 9.0);
     this.headBrain.fireNode('act-talk', 1.25);
 
-    this.lastTopic = topicTag;
-    this.recentTurns.push({ role: 'user', text, topic: topicTag, recalled: topRecalled?.title || null });
-    this.recentTurns.push({ role: 'mook', text: reply, inner: innerThought, topic: topicTag });
-    if (this.recentTurns.length > 12) this.recentTurns = this.recentTurns.slice(-12);
+    this._rememberTurn({ text, reply, inner: innerThought, topic: topicTag, recalled: topRecalled?.title });
 
     if (this.onInnerMonologue) {
       this.onInnerMonologue(innerThought, "BROCA'S AREA · COMPOSING REPLY");

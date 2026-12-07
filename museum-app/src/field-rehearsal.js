@@ -1057,29 +1057,35 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
     const fovea = state.eye.artistSight?.foveaSubject;
     const meal = dayEvents.findLast((entry) => entry.actor === state.id && entry.type === 'meal');
     const energy = life.getState()[`${state.id}Energy`];
+    const ownWords = (label) => label?.replace(state.id === 'mook' ? /^Mook[’']s / : /^Mush[’']s /, 'my ');
     const eyeLine = fovea
-      ? `I’m looking at ${fovea.subject}${fovea.paletteNames?.length ? `. The colors I can pick out are ${fovea.paletteNames.slice(0, 2).join(' and ')}` : ''}.`
+      ? `I’m looking at ${ownWords(fovea.subject)}${fovea.paletteNames?.length ? `. I can pick out ${fovea.paletteNames.slice(0, 2).join(' and ')}` : ''}.`
       : 'My eyes are taking in the open meadow.';
     let reply = eyeLine;
     let actionSummary = 'MEADOW · LIVE EYES';
+    let conversationFocus = null;
     if (asksProject) {
       actionSummary = 'MEADOW · PROJECT MEMORY';
       if (project) {
         const progress = project.done ? `I finished “${project.title}” with ${project.steps} pieces.`
           : `I’ve got ${project.target ? `${project.steps} of ${project.target}` : project.steps} pieces in “${project.title}.”`;
-        const recalled = inspiration ? ` I started it after looking at ${inspiration.sight.label}.` : '';
+        const reference = ownWords(inspiration?.sight?.label);
+        const recalled = reference ? ` I started it after looking at ${reference}.` : '';
         const away = !project.done && project.away ? ' I left the pieces out there so I can find my way back.'
           : project.returns ? ` I’ve come back to it ${project.returns === 1 ? 'once' : `${project.returns} times`}.` : '';
         reply = `${progress}${recalled}${away} ${eyeLine}`;
+        conversationFocus = { title: project.title, kind: 'studio-project', inspiration: reference };
       } else {
         reply = `${eyeLine} I’m still looking around for a place to start.`;
       }
     } else if (asksWellbeing) {
       actionSummary = 'MEADOW · WELLBEING';
       const appetite = state.day.hunger >= 0.65 ? 'I could do with a snack' : state.day.hunger < 0.35 ? 'I’m still feeling fed' : 'I might stop for a bite later';
-      reply = `${appetite}. I’ve got ${energy} energy${meal ? `, and I spent ${meal.cost} points on my last snack` : ''}. ${eyeLine}`;
+      const energyLine = energy >= 70 ? 'I’ve got plenty of energy' : energy >= 36 ? 'I’m pacing myself' : 'I could use a rest';
+      const snack = meal?.food === 'poptart' ? ' That strawberry Pop-Tart hit the spot.' : '';
+      reply = `${appetite}. ${energyLine}.${snack} ${eyeLine}`;
     }
-    return state.id === 'mook' ? { reply, actionSummary, matched: true } : { mushReply: reply, actionSummary, matched: true };
+    return state.id === 'mook' ? { reply, actionSummary, matched: true, conversationFocus } : { mushReply: reply, actionSummary, matched: true };
   }
 
   function doAtelierWork(state, pending, seconds) {
