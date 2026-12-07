@@ -9,8 +9,8 @@
   <meta property="og:description" content="Walk Mook through the Museum: 3D GEO_SPLAT autonomous curator + every painting drawn live by GeoV." />
   <meta property="og:image" content="https://sfdimarco.github.io/museum/poster.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="module" crossorigin src="./assets/index-ClZQEx3u.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Cw21X_F1.css">
+  <script type="module" crossorigin src="./assets/index-L6kUfjI8.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CsA2r6LJ.css">
 </head>
 <body>
   <div id="canvas-container" aria-label="3D Mook Curated Museum Viewport"></div>
@@ -48,7 +48,7 @@
       <button class="hud-btn" id="btn-fix-now" title="Mook polishes dusty pedestals &amp; earns points (-6⚡)">🔧 FIX</button>
       <button class="hud-btn" id="btn-renovate" title="Let Mook edit floors, trim, skylights, benches &amp; plants (-15⚡)">🏛 EDIT</button>
       <button class="hud-btn" id="btn-expand-room" title="Build a new sunlit museum wing (80 pts)">🏗 WING</button>
-      <button class="hud-btn" id="btn-play-halo" style="display:none" title="Play HALO">🃏</button>
+      <button class="hud-btn" id="btn-play-halo" title="Open Live Real-Time HALO Arena (Mook vs Mush or Play vs Mook!)">🃏 DUEL</button>
       <button class="hud-btn view-btn" id="btn-first-person" title="V — Toggle Visitor 1st-Person / 3rd-Person View">👁 1ST-P</button>
       <button class="hud-btn" id="btn-brain-view" title="B — Peek inside Mook's skull &amp; live Artist Eye-Cam!">🧠 BRAIN</button>
       <button class="hud-btn active" id="btn-autobuild" title="Toggle Mook &amp; Mush Autonomous Living Agency">ALIVE</button>
@@ -65,51 +65,130 @@
 
   <!-- Navigation Hint (cleanly positioned below HUD so it is always visible) -->
   <div id="nav-hint">
-    W A S D walk Visitor · Drag to look · Click any door to open &amp; enter · V 1st-person · B Mook's brain · 📷 drop image in chat
+    W A S D walk Visitor · Drag to look · Click any door to enter · Click any painting or sculpture to ♥ like &amp; give Mook feedback · B Mook's brain
   </div>
   <div id="room-toast" class="room-toast hidden" aria-live="polite"></div>
 
-  <!-- Right Side Drawer: Mook's Living 3D GEO_SPLAT Head Brain -->
-  <aside id="panel-brain" class="side-panel wide hidden" aria-label="Mook's Living 3D GEO_SPLAT Brain">
+  <!-- Compact Floating Artwork Plaque & Viewer Feedback Card (bottom-right, opposite chat) -->
+  <section id="art-feedback-card" class="art-feedback-card hidden" aria-label="Artwork Plaque and Mook Feedback">
+    <div class="art-fb-head">
+      <span id="art-fb-badge" class="art-fb-badge">MOOK'S ARTWORK</span>
+      <button type="button" class="mini-btn" id="btn-art-fb-close" title="Close artwork plaque">✕</button>
+    </div>
+    <div class="art-fb-main">
+      <img id="art-fb-thumb" class="art-fb-thumb hidden" alt="Artwork preview" />
+      <div class="art-fb-info">
+        <h3 id="art-fb-title">Artwork Title</h3>
+        <div id="art-fb-meta" class="art-fb-meta">Artist · Medium</div>
+        <p id="art-fb-note" class="art-fb-note"></p>
+      </div>
+    </div>
+    <div class="art-fb-like-row">
+      <button type="button" id="btn-art-like" class="art-like-btn" title="Like this artwork to reinforce Mook's Splat Brain!">
+        <span class="art-like-heart">♡</span>
+        <span id="art-like-label">Like Art</span>
+        <span id="art-like-count" class="art-like-count">0</span>
+      </button>
+      <span class="art-fb-hint">Trains Mook's Splat Brain</span>
+    </div>
+    <div class="art-fb-tags-label">GIVE SPECIFIC FEEDBACK TO MOOK'S ART CORTEX</div>
+    <div id="art-fb-tags" class="art-fb-tags">
+      <button type="button" class="art-tag-btn" data-art-tag="colors" title="Tell Mook you love the colors">🎨 Colors</button>
+      <button type="button" class="art-tag-btn" data-art-tag="shape" title="Tell Mook you love the shape &amp; proportions">📐 Shape</button>
+      <button type="button" class="art-tag-btn" data-art-tag="detail" title="Tell Mook you love the form &amp; detail">✨ Detail</button>
+      <button type="button" class="art-tag-btn" data-art-tag="balance" title="Tell Mook you love the composition balance">⚖ Balance</button>
+      <button type="button" class="art-tag-btn is-critique" data-art-tag="refine" title="Constructive nudge: ask Mook to sharpen this next time">💡 Refine</button>
+    </div>
+    <div id="art-fb-status" class="art-fb-status hidden"></div>
+    <div class="art-fb-actions">
+      <button type="button" class="mini-btn" id="btn-art-look" title="Have Mook walk over and inspect this piece with his Eye-Cam">👁 Mook Look</button>
+      <button type="button" class="mini-btn" id="btn-art-study" title="Have Mook paint a study inspired by this piece">🎨 Study Paint</button>
+      <button type="button" class="mini-btn" id="btn-art-sculpt" title="Have Mook sculpt a 3D piece inspired by this">🗿 Sculpt Inspired</button>
+    </div>
+  </section>
+
+  <!-- Right Side Drawer: Mook & Mush Living 3D GEO_SPLAT Brains -->
+  <aside id="panel-brain" class="side-panel wide hidden" aria-label="Mook and Mush Living 3D GEO_SPLAT Brains">
     <div class="panel-header">
-      <h2>🧠 MOOK'S BRAIN</h2>
+      <h2 id="brain-panel-title">🧠 MOOK'S BRAIN</h2>
       <div class="panel-header-actions">
         <button class="mini-btn accent-mini" id="btn-brain-run" title="Fire the highest-charged Motor Neuron inside Mook's skull">▶ Run</button>
+        <button class="mini-btn" id="btn-brain-fill-goal" title="Let Mook pick a real museum gap or old question and fill it himself!">🎯 Goal</button>
         <button class="mini-btn" id="btn-brain-think" title="Turn on Broca's Area for a live internal monologue thought">💭 Think</button>
         <button class="mini-btn" id="btn-brain-synth" title="Grow a new GEO_SPLAT neuron inside Mook's skull">⚡ +Node</button>
         <button class="mini-btn" id="btn-brain-brooch" title="Fidget with Mom's silver brooch to calm chartreuse mind noodles">✦ Brooch</button>
         <button class="mini-btn close-panel" data-close="panel-brain">✕</button>
       </div>
     </div>
+    <!-- Dual Splat Brain Switcher: Mook's Skull Cutaway vs Mush's Mushroom Cap Cutaway -->
+    <div class="brain-switcher-bar">
+      <button type="button" class="brain-switch-btn active" id="btn-brain-tab-mook">🧠 MOOK'S SPLAT BRAIN</button>
+      <button type="button" class="brain-switch-btn" id="btn-brain-tab-mush">🍄 MUSH'S SPLAT BRAIN</button>
+    </div>
     <!-- Fixed, non-shifting Memory Box pinned right below header so it focuses on the first click every time -->
     <form id="brain-grow-form" class="brain-grow-form brain-grow-pin" autocomplete="off">
-      <input type="text" id="brain-grow-input" placeholder="Teach Mook a fact (e.g. 1 + 1 = 2, blue is Lo)..." />
+      <input type="text" id="brain-grow-input" placeholder="Teach Mook a permanent fact (e.g. 3 is yellow, my name is Joystick)..." />
       <button type="submit" id="btn-brain-wire" class="mini-btn accent-mini">Wire In</button>
     </form>
     <div class="panel-body">
-      <div id="brain-stats-grid" class="brain-stats-grid"></div>
-      <div id="brain-art-mastery" class="brain-art-card"></div>
-      <div class="v1-radar-card">
-        <div class="v1-radar-head">
-          <span>👁 EYE-CAM → V1 SPLAT BRAIN</span>
-          <span id="v1-radar-status">CLEAR · 4.6m</span>
-        </div>
-        <div class="v1-vision-grid">
-          <div class="eye-cam-wrap">
-            <canvas id="mook-eye-canvas" width="128" height="96" aria-label="Mook Live 3D Eye View"></canvas>
-            <div id="mook-eye-swatches" class="eye-swatch-row"></div>
+      <div id="mook-brain-view-body">
+        <div id="brain-stats-grid" class="brain-stats-grid"></div>
+        <div id="brain-body-goals" class="brain-body-card"></div>
+        <div id="brain-art-mastery" class="brain-art-card"></div>
+        <div class="v1-radar-card">
+          <div class="v1-radar-head">
+            <span>👁 EYE-CAM → V1 SPLAT BRAIN</span>
+            <span id="v1-radar-status">CLEAR · 4.6m</span>
           </div>
-          <div class="v1-radar-wrap">
-            <canvas id="v1-radar-canvas" width="210" height="72" aria-label="Mook Live V1 Visual Cortex Field"></canvas>
-            <div id="mook-fovea-label" class="fovea-readout">FOVEA: SCANNING...</div>
+          <div class="v1-vision-grid">
+            <div class="eye-cam-wrap">
+              <canvas id="mook-eye-canvas" width="128" height="96" aria-label="Mook Live 3D Eye View"></canvas>
+              <div id="mook-eye-swatches" class="eye-swatch-row"></div>
+            </div>
+            <div class="v1-radar-wrap">
+              <canvas id="v1-radar-canvas" width="210" height="72" aria-label="Mook Live V1 Visual Cortex Field"></canvas>
+              <div id="mook-fovea-label" class="fovea-readout">FOVEA: SCANNING...</div>
+            </div>
           </div>
         </div>
+        <div id="brain-wm-strip" class="brain-wm-strip"></div>
+        <div class="brain-section-label">MOTOR STRIP OUTPUTS (CLICK TO FIRE · + / − HEBBIAN WEIGHTS)</div>
+        <div id="brain-motor-grid" class="brain-motor-grid"></div>
+        <div class="brain-section-label">HUMAN CORTICAL REGIONS &amp; HIPPOCAMPAL MEMORIES (CLICK TO FIRE)</div>
+        <div id="brain-node-list" class="brain-node-list"></div>
       </div>
-      <div id="brain-wm-strip" class="brain-wm-strip"></div>
-      <div class="brain-section-label">MOTOR STRIP OUTPUTS (CLICK TO FIRE · + / − HEBBIAN WEIGHTS)</div>
-      <div id="brain-motor-grid" class="brain-motor-grid"></div>
-      <div class="brain-section-label">HUMAN CORTICAL REGIONS &amp; HIPPOCAMPAL MEMORIES (CLICK TO FIRE)</div>
-      <div id="brain-node-list" class="brain-node-list"></div>
+      <div id="mush-brain-view-body" class="hidden"></div>
+    </div>
+  </aside>
+
+  <!-- Right Side Drawer: Real-Time Playable HALO Aliquid Nihil Match Arena -->
+  <aside id="panel-halo-match" class="side-panel wide hidden" aria-label="Live Real-Time HALO Match Arena">
+    <div class="panel-header">
+      <h2>🃏 HALO LIVE ARENA</h2>
+      <div class="panel-header-actions">
+        <button class="mini-btn accent-mini" id="btn-halo-mode-ai" title="Watch Mook's &amp; Mush's Splat Brains duel in real time!">🤖 vs 🍄</button>
+        <button class="mini-btn" id="btn-halo-mode-vs" title="Play real-time HALO directly against Mook!">🧑 vs 🤖</button>
+        <button class="mini-btn" id="btn-halo-step" title="Step next turn now">▶ Turn</button>
+        <button class="mini-btn" id="btn-halo-rematch" title="Start a fresh HALO match">↻ New</button>
+        <button class="mini-btn close-panel" data-close="panel-halo-match">✕</button>
+      </div>
+    </div>
+    <div class="panel-body halo-match-body">
+      <div id="halo-match-scoreboard" class="halo-scoreboard"></div>
+      <div id="halo-match-arena" class="halo-arena-clash"></div>
+      <div id="halo-match-learning" class="halo-learning-card"></div>
+      <div id="halo-visitor-controls" class="halo-visitor-controls hidden">
+        <div class="halo-stance-row">
+          <span>YOUR STANCE:</span>
+          <button type="button" class="mini-btn accent-mini" data-halo-stance="attack">⚔ Attack</button>
+          <button type="button" class="mini-btn" data-halo-stance="fortify">🛡 Fortify</button>
+          <button type="button" class="mini-btn" data-halo-stance="econ">⚙ Econ Road</button>
+        </div>
+        <div class="brain-section-label">CLICK A CARD IN YOUR HAND TO PLAY THIS ROUND</div>
+        <div id="halo-visitor-hand" class="halo-hand-grid"></div>
+      </div>
+      <div class="brain-section-label">LIVE PLAY-BY-PLAY</div>
+      <div id="halo-match-log" class="halo-match-log"></div>
     </div>
   </aside>
 
