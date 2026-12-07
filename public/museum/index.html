@@ -9,8 +9,8 @@
   <meta property="og:description" content="Walk Mook through the Museum: 3D GEO_SPLAT autonomous curator + every painting drawn live by GeoV." />
   <meta property="og:image" content="https://sfdimarco.github.io/museum/poster.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="module" crossorigin src="./assets/index-CbIwfqn9.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DBQ4POw6.css">
+  <script type="module" crossorigin src="./assets/index-CRw3cW1T.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DKG3JrBU.css">
 </head>
 <body>
   <div id="canvas-container" aria-label="3D Mook Curated Museum Viewport"></div>
@@ -49,7 +49,7 @@
       <button class="hud-btn" id="btn-renovate" title="Let Mook edit the building: floors, trim, skylights, benches &amp; plants (-15⚡)">🏛 RENOVATE</button>
       <button class="hud-btn" id="btn-expand-room" title="Save up 80 Studio Points for Mook to build a brand-new sunlit room (-25⚡)">🏗 EXPAND (80)</button>
       <button class="hud-btn" id="btn-play-halo" title="Mook &amp; Mush play a live round of HALO cards (+16 mood)">🃏 HALO</button>
-      <button class="hud-btn view-btn" id="btn-first-person" title="V — Through Mook's Eyes">👁 V-EYE</button>
+      <button class="hud-btn view-btn" id="btn-first-person" title="V — Toggle Visitor 1st-Person / 3rd-Person View">👁 1ST-P</button>
       <button class="hud-btn" id="btn-brain-view" title="B — Peek inside Mook's skull at his living 3D GEO_SPLAT brain &amp; mind noodles!">🧠 BRAIN</button>
       <button class="hud-btn active" id="btn-autobuild" title="Toggle Mook &amp; Mush Autonomous Living Agency">ALIVE: ON</button>
       <button class="hud-btn" id="btn-stewardship" title="Run Stewardship Pass" style="display:none">STEWARDSHIP</button>
@@ -63,10 +63,11 @@
     </div>
   </header>
 
-  <!-- Navigation Hint -->
+  <!-- Navigation Hint (cleanly positioned below HUD so it is always visible) -->
   <div id="nav-hint">
-    W A S D walk · drag to look round · V through Mook's eyes · B inside Mook's splat brain · click any pedestal
+    W A S D walk Visitor · Drag to look · Click any door to open &amp; enter · V 1st-person · B Mook's brain · 📷 drop image in chat
   </div>
+  <div id="room-toast" class="room-toast hidden" aria-live="polite"></div>
 
   <!-- Right Side Drawer: Mook's Living 3D GEO_SPLAT Head Brain -->
   <aside id="panel-brain" class="side-panel wide hidden" aria-label="Mook's Living 3D GEO_SPLAT Brain">
@@ -80,6 +81,11 @@
         <button class="mini-btn close-panel" data-close="panel-brain">✕</button>
       </div>
     </div>
+    <!-- Fixed, non-shifting Memory Box pinned right below header so it focuses on the first click every time -->
+    <form id="brain-grow-form" class="brain-grow-form brain-grow-pin" autocomplete="off">
+      <input type="text" id="brain-grow-input" placeholder="Teach / wire a memory into Mook's skull (e.g. 1 + 1 = 2, blue is the color of Lo)..." />
+      <button type="submit" id="btn-brain-wire" class="mini-btn accent-mini">Wire In</button>
+    </form>
     <div class="panel-body">
       <div id="brain-stats-grid" class="brain-stats-grid"></div>
       <div class="v1-radar-card">
@@ -92,10 +98,6 @@
       <div id="brain-wm-strip" class="brain-wm-strip"></div>
       <div class="brain-section-label">MOTOR STRIP OUTPUTS (CLICK TO FIRE · + / − HEBBIAN WEIGHTS)</div>
       <div id="brain-motor-grid" class="brain-motor-grid"></div>
-      <form id="brain-grow-form" class="brain-grow-form" autocomplete="off">
-        <input type="text" id="brain-grow-input" placeholder="Wire a new episodic memory neuron into Mook's Hippocampus..." />
-        <button type="submit" class="mini-btn accent-mini">Wire In</button>
-      </form>
       <div class="brain-section-label">HUMAN CORTICAL REGIONS &amp; HIPPOCAMPAL MEMORIES (CLICK TO FIRE)</div>
       <div id="brain-node-list" class="brain-node-list"></div>
     </div>
@@ -298,6 +300,22 @@
         <button class="hud-btn accent" id="btn-save-settings" type="button">Save Settings</button>
         <span id="settings-status" class="settings-status"></span>
       </section>
+
+      <section class="settings-section">
+        <h3>Progressive Shared Museum Archive</h3>
+        <p class="field-hint">
+          Mook's paintings, sculptures, renovations, and memories automatically persist locally and load the shared <code>museum-state.json</code> baseline. Connect a shared JSON endpoint (Firebase RTDB <code>.json</code> or Cloudflare Worker KV) for live cross-visitor sync, or download a snapshot to publish.
+        </p>
+        <label class="field-group">
+          <span>Shared Live Sync URL (optional GET/PUT JSON)</span>
+          <input type="text" id="archive-sync-url" placeholder="https://your-project.firebaseio.com/museum.json" />
+        </label>
+        <div class="panel-header-actions" style="flex-wrap: wrap; gap: 6px; margin-top: 6px;">
+          <button class="hud-btn accent" id="btn-save-archive-url" type="button">Save &amp; Sync Now</button>
+          <button class="hud-btn" id="btn-download-snapshot" type="button">⬇ Snapshot museum-state.json</button>
+        </div>
+        <div id="archive-sync-status" class="settings-status" style="display:block; margin-left:0; margin-top:6px;"></div>
+      </section>
     </div>
   </aside>
 
@@ -355,22 +373,31 @@
     </div>
   </div>
 
-  <!-- Bottom Center Chat Overlay + Live Broca's Area Internal Monologue Strip -->
+  <!-- Compact Collapsible Bottom-Left Chat Dock + Broca's Area Monologue + Image Vision Upload -->
   <section id="chat-overlay" aria-label="Chat with Mook">
     <div id="inner-voice-bar" class="inner-voice-bar" aria-live="polite">
       <div class="inner-voice-meta">
         <span class="inner-voice-dot" id="inner-voice-dot"></span>
-        <span class="inner-voice-tag" id="inner-voice-tag">💭 BROCA'S AREA · STANDBY</span>
-        <button type="button" class="mini-btn inner-whisper-btn" id="btn-whisper-inner" title="Toggle soft spoken audio for Mook's internal monologue">🔇 Whisper</button>
+        <span class="inner-voice-tag" id="inner-voice-tag">💭 BROCA · STANDBY</span>
+        <button type="button" class="mini-btn inner-whisper-btn" id="btn-whisper-inner" title="Toggle soft spoken audio for Mook's internal monologue">🔇</button>
+        <button type="button" class="mini-btn inner-whisper-btn" id="btn-chat-expand" title="Expand chat size">⤢</button>
+        <button type="button" class="mini-btn inner-whisper-btn" id="btn-chat-collapse" title="Minimize / expand chat log">−</button>
       </div>
       <div class="inner-voice-text" id="inner-voice-text">Quietly observing the sunlit gallery...</div>
     </div>
     <div id="chat-log" class="chat-log"></div>
+    <div id="chat-image-preview" class="chat-image-preview hidden">
+      <img id="chat-image-thumb" alt="Attached image preview" />
+      <span id="chat-image-name" class="chat-image-name">image.png</span>
+      <button type="button" id="btn-chat-image-clear" class="mini-btn danger" title="Remove attached image">✕</button>
+    </div>
     <form id="chat-form" class="chat-form" autocomplete="off">
+      <input type="file" id="chat-image-input" accept="image/*" hidden />
+      <button type="button" id="btn-chat-image" class="chat-image-btn" title="Show Mook an image (or drag &amp; drop / Ctrl+V)">📷</button>
       <input
         id="chat-input"
         type="text"
-        placeholder='Chat with Mook’s brain: "How are you?", "Tell me about Finley", "What are you thinking?", "Fix up", "Paint", "Hey Mush!"...'
+        placeholder='Talk to Mook, ask where he is, or drop an image...'
       />
       <button type="submit" id="chat-send">Send</button>
     </form>
