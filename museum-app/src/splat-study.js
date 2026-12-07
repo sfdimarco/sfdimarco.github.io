@@ -12,6 +12,13 @@ export function composeSplatStudy({ observation, rhythm = 'layered', seed, W = 5
   const palette = (observation?.paletteHexes ?? []).filter((color) => /^#[0-9a-f]{6}$/i.test(color)).slice(0, 5);
   if (!palette.length) palette.push('#7b438c', '#cf6950', '#294a5c', '#cea45a');
   const grid = observation?.grid8x8;
+  const foreground = (grid ?? []).map((sample, index) => ({ sample, index }))
+    .filter(({ sample }) => sample?.fg > 0.14 && /^#[0-9a-f]{6}$/i.test(sample.hex));
+  let totalWeight = 0;
+  for (const cell of foreground) {
+    totalWeight += cell.sample.fg ** 1.4;
+    cell.limit = totalWeight;
+  }
   const symmetry = observation?.symmetry ?? 0.55;
   const aspect = Math.min(1.6, Math.max(0.6, observation?.aspectRatio ?? 1));
   const layered = rhythm === 'layered';
@@ -24,21 +31,20 @@ export function composeSplatStudy({ observation, rhythm = 'layered', seed, W = 5
     const layer = index / count;
     const radial = Math.sqrt(random());
     const angle = random() * Math.PI * 2;
-    const column = (index * 5) % 8;
-    const row = Math.floor(index / 8) % 8;
-    const sample = Array.isArray(grid) ? grid[row * 8 + column] : null;
-    const anchored = (sample?.fg ?? 0) > 0.15 && layer > 0.2 && random() < 0.7;
-    const u = anchored ? (column + random()) / 8 - 0.5 : Math.cos(angle) * radial * 0.5;
-    const v = anchored ? (row + random()) / 8 - 0.5 : Math.sin(angle) * radial * 0.5;
+    const dose = random() * totalWeight;
+    const cell = totalWeight > 0 && (index === 0 || layer > 0.13 || random() < 0.7)
+      ? foreground.find(({ limit }) => limit > dose) : null;
+    const u = cell ? (cell.index % 8 + 0.15 + random() * 0.7) / 8 - 0.5 : Math.cos(angle) * radial * 0.5;
+    const v = cell ? (Math.floor(cell.index / 8) + 0.15 + random() * 0.7) / 8 - 0.5 : Math.sin(angle) * radial * 0.5;
     const radius = (8 + random() * 19) * (1.16 - layer * 0.78);
-    const color = index === 0 ? palette[0] : anchored && /^#[0-9a-f]{6}$/i.test(sample.hex) ? sample.hex : palette[Math.floor(random() * palette.length)];
+    const color = index === 0 ? palette[0] : cell ? cell.sample.hex : palette[Math.floor(random() * palette.length)];
     marks.push({
       x: W * 0.5 + u * W * 0.7 * Math.min(aspect, 1.12) + offset * v,
       y: H * 0.49 + v * H * 0.74,
       radiusX: radius * (1 + random() * (layered ? 0.65 : 1.05)),
       radiusY: radius * (0.38 + random() * 0.66),
       angle: angle * (1.15 - symmetry) + u * 0.8,
-      opacity: 0.19 + layer * 0.51 + random() * 0.17,
+      opacity: (cell || !totalWeight ? 0.19 + layer * 0.51 : 0.08) + random() * 0.17,
       color,
     });
   }

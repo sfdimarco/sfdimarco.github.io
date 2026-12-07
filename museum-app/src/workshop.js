@@ -1002,6 +1002,7 @@ export class MookWorkshop {
 
     // Start live stroke-by-stroke drawing right on the 3D easel!
     this.activeDrawSession = new LiveDrawingSession(this.easelCanvas, strokes);
+    this.lastDrawingFrame = null;
     this.easelTexture.needsUpdate = true;
     this.paintAnim = 0.05;
 
@@ -1030,6 +1031,7 @@ export class MookWorkshop {
 
     return {
       title,
+      drawing: this.activeDrawSession,
       texture: hungTex,
       canvas: copy,
       aspect: copy.width / copy.height,
@@ -1048,7 +1050,9 @@ export class MookWorkshop {
 
   update(dt, elapsedTime) {
     if (this.activeDrawSession && !this.activeDrawSession.done) {
-      if (this.activeDrawSession.step(dt)) {
+      const elapsed = this.lastDrawingFrame === null ? dt : Math.max(0, elapsedTime - this.lastDrawingFrame);
+      this.lastDrawingFrame = elapsedTime;
+      if (this.activeDrawSession.step(Math.min(this.maxDrawingFrame ?? 0.28, elapsed))) {
         this.easelTexture.needsUpdate = true;
       }
     }

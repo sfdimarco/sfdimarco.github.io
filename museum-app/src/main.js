@@ -2435,7 +2435,10 @@ function animate() {
   }
 }
 
-if (recordingMode) museum.renderer.shadowMap.autoUpdate = false;
+if (recordingMode) {
+  museum.renderer.shadowMap.autoUpdate = false;
+  museum.workshop.maxDrawingFrame = 0.85;
+}
 animate();
 if (rehearsalMode) openBrainRehearsal({ museum, mook, mush, vision, mushVision, craft, curator });
 if (fieldMode) (continuityMode || LIVING_RELEASE ? archiveReady : Promise.resolve()).then(() =>

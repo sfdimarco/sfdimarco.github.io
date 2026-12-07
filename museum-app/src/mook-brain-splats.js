@@ -23,6 +23,7 @@
 
 import * as THREE from 'three';
 import { rememberInBrowser, sightFromFovea } from './brain-experiences.js';
+import { SplatStudioCortex } from './studio-cortex.js';
 
 const HEAD_BRAIN_STORAGE_KEY = 'mook_museum_v01_headbrain_v3';
 const MEMORY_VAULT_STORAGE_KEY = 'mook_museum_v01_memory_vault_v1';
@@ -595,6 +596,7 @@ export class MookHeadBrain {
     this.listeners = new Set();
     this.state = this._load();
     this.experiences = rememberInBrowser('mook', [...this.state.memories, ...(this.state.longTermFacts || [])]);
+    this.studioCortex = new SplatStudioCortex('mook', this);
     this.experiences.save();
     this._myArtLikes = this._loadMyArtLikes();
 

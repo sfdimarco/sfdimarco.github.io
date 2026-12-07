@@ -65,7 +65,7 @@ function arcPts(cx, cy, rx, ry, a0, a1, n, rand, wob = 2.0) {
  */
 export function composeDrawingStrokes(title, promptText = '', craftPlan = null, W = 512, H = 384) {
   if (craftPlan?.medium === 'splat') {
-    const observation = { ...craftPlan.visualConcept, paletteHexes: craftPlan.visualConcept?.paletteHexes ?? craftPlan.palette?.colors };
+    const observation = { ...craftPlan.visualConcept, paletteHexes: craftPlan.palette?.colors ?? craftPlan.visualConcept?.paletteHexes };
     const study = composeSplatStudy({ observation, rhythm: craftPlan.paintRhythm, seed: craftPlan.studySeed ?? title, W, H });
     return study.marks.map((mark) => ({ kind: 'splat', color: mark.color, pts: [[mark.x, mark.y]], mark }));
   }

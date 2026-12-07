@@ -335,6 +335,42 @@ export class MookVisionEngine {
     };
   }
 
+  observeVisibleSubject(id, after, forPlanning = false) {
+    if (!id || !this.artistSight?.capturedAt || this.artistSight.capturedAt <= after) return null;
+    const visible = this._visibleProjections?.get(id);
+    if (!visible) return null;
+    const { candidate, projection } = visible;
+    if (projection.retinaPct < 2 || projection.foveaDist > (forPlanning ? 0.57 : 0.46)) return null;
+    return this._sampleSubject(candidate, projection, this.artistSight.swatches, this.artistSight.lightMood);
+  }
+
+  _sampleSubject(candidate, projection, swatches, lightMood) {
+    const { u0, v0, u1, v1 } = projection;
+    const patch = this._analyzeRetinalPatch(u0, v0, u1, v1);
+    return {
+      ...patch,
+      id: candidate.id,
+      subject: candidate.name,
+      kind: candidate.kind,
+      position: candidate.pos.toArray(),
+      focusPosition: [candidate.pos.x, candidate.centerY ?? candidate.pos.y + 0.48, candidate.pos.z],
+      isSculpture: ['exhibit', 'original-sculpture', 'free-build'].includes(candidate.kind),
+      distance: Number(candidate.distance?.toFixed(1) ?? Math.hypot(candidate.pos.x - this.eyeCamera.position.x,
+        candidate.pos.z - this.eyeCamera.position.z).toFixed(1)),
+      retinaPct: projection.retinaPct,
+      fullyFramed: projection.fullyFramed,
+      rect: { u0, v0, u1, v1 },
+      paletteHexes: patch.paletteHexes.length ? patch.paletteHexes : swatches.slice(0, 3).map((s) => s.hex),
+      paletteNames: patch.paletteNames.length ? patch.paletteNames : swatches.slice(0, 3).map((s) => s.name),
+      lightMood,
+      synCode: candidate.synCode ?? 0,
+      paletteHint: candidate.paletteHint,
+      promptHint: candidate.promptHint || candidate.name,
+      galleryId: candidate.galleryId,
+      source: 'live-eyes',
+    };
+  }
+
   /**
    * Checks whether a straight horizontal line from (x0,z0) to (x1,z1) is blocked by a solid museum wall
    * (interior partitions, outer walls, or freestanding Grand Salon screens — NOT pedestals/sculptures!).
@@ -623,6 +659,12 @@ export class MookVisionEngine {
       this.eyeCamera.position.y - 0.16, // slight natural eye gaze toward pedestal & gallery level
       this.eyeCamera.position.z + this._lookDir.z * 6.0
     );
+    const focus = this.artistFocus;
+    if (focus) {
+      const dx = focus.x - this.eyeCamera.position.x;
+      const dz = focus.z - this.eyeCamera.position.z;
+      if ((dx * this._lookDir.x + dz * this._lookDir.z) > Math.hypot(dx, dz) * 0.55) this.eyeCamera.lookAt(focus);
+    }
     this.eyeCamera.updateMatrixWorld(true);
     this.eyeCamera.updateProjectionMatrix();
 
@@ -796,6 +838,7 @@ export class MookVisionEngine {
     const eyeZ = this.eyeCamera.position.z;
     const candidates = this._collectVisibleCandidates();
     const visibleItems = [];
+    this._visibleProjections = new Map();
     let bestCand = null;
     let bestProj = null;
     let bestScore = -Infinity;
@@ -806,6 +849,7 @@ export class MookVisionEngine {
       const proj = this._projectSubjectToEye(c);
       if (!proj) continue;
       if (!this._isLineOfSightClear(eyeX, eyeZ, c.pos.x, c.pos.z)) continue;
+      this._visibleProjections.set(c.id, { candidate: c, projection: proj });
 
       const isSculpture = ['exhibit', 'original-sculpture', 'free-build'].includes(c.kind);
       const kindBonus = isSculpture ? 0.92 : c.kind === 'visitor-image' ? 1.15 : c.kind === 'companion' || c.kind === 'visitor' ? 0.65 : c.kind === 'painting' ? 0.45 : 0.32;
@@ -827,37 +871,8 @@ export class MookVisionEngine {
       }
     }
 
-    let foveaSubject = null;
-    if (bestCand && bestProj) {
-      const patch = this._analyzeRetinalPatch(bestProj.u0, bestProj.v0, bestProj.u1, bestProj.v1);
-      foveaSubject = {
-        id: bestCand.id,
-        subject: bestCand.name,
-        kind: bestCand.kind,
-        position: bestCand.pos.toArray(),
-        isSculpture: ['exhibit', 'original-sculpture', 'free-build'].includes(bestCand.kind),
-        distance: Number(bestCand.distance.toFixed(1)),
-        retinaPct: bestProj.retinaPct,
-        fullyFramed: bestProj.fullyFramed,
-        rect: { u0: bestProj.u0, v0: bestProj.v0, u1: bestProj.u1, v1: bestProj.v1 },
-        paletteHexes: patch.paletteHexes.length ? patch.paletteHexes : swatches.slice(0, 3).map((s) => s.hex),
-        paletteNames: patch.paletteNames.length ? patch.paletteNames : swatches.slice(0, 3).map((s) => s.name),
-        aspectRatio: patch.aspectRatio,
-        topMass: patch.topMass,
-        midMass: patch.midMass,
-        botMass: patch.botMass,
-        symmetry: patch.symmetry,
-        edgeComplexity: patch.edgeComplexity,
-        lightBias: patch.lightBias,
-        lightMood,
-        grid8x8: patch.grid8x8,
-        synCode: bestCand.synCode ?? 0,
-        paletteHint: bestCand.paletteHint,
-        promptHint: bestCand.promptHint || bestCand.name,
-        galleryId: bestCand.galleryId,
-        source: 'live-eyes',
-      };
-
+    const foveaSubject = bestCand ? this._sampleSubject(bestCand, bestProj, swatches, lightMood) : null;
+    if (foveaSubject) {
       // Draw a subtle real-time fovea focus reticle on Mook's eyePreviewCanvas so you can verify EXACTLY what he's seeing!
       if (this._eyePreviewCtx) {
         const ctx = this._eyePreviewCtx;

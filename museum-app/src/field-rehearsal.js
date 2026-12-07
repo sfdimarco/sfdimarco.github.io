@@ -1,14 +1,15 @@
 import * as THREE from 'three';
-import { CELL_WIDTH, COURSE_HEIGHT, SplatField, chooseFieldAction, makeFieldHandle, planFieldPiece } from './free-build.js';
+import { CELL_WIDTH, COURSE_HEIGHT, SplatField, makeFieldHandle } from './free-build.js';
 import { evaluateGeoHandleToSplats } from './geosplat.js';
 import { evaluatePaintingFidelity } from './art-cortex.js';
 import { sightFromFovea } from './brain-experiences.js';
-import { advanceProject, clampUnit, foodOptions, meadowPatch, projectBias, rankMeadowChoice } from './meadow-life.js';
-import { clearingForRoute, meadowRoute, reviewStructure, stockPlans, useMaterial } from './atelier.js';
-import { STUDIO_TEMPO, StudioAttention, shouldHoldContact, thoughtDuration, toolPose, travelStatus, tuneRepeatedChoice } from './studio-flow.js';
+import { advanceProject, BASIC_FOOD, clampUnit, foodOptions, meadowPatch, projectBias } from './meadow-life.js';
+import { clearSegment, meadowRoute, reviewStructure, stockPlans } from './atelier.js';
+import { STUDIO_TEMPO, StudioAttention, shouldHoldContact, thoughtDuration, toolPose, travelStatus } from './studio-flow.js';
 import { STUDIO_RELEASE } from './museum-storage.js';
 import { openStudioCheckpoint, StudioSaveConflict } from './studio-checkpoint.js';
-import { openContinuityKeeper, recalledStudies, studyPigments, recordingMode } from './continuity.js';
+import { openContinuityKeeper, recordingMode } from './continuity.js';
+import { workActions } from './studio-cortex.js';
 
 const api = '/__rehearsal/field';
 const labels = {
@@ -26,6 +27,7 @@ const position = (cell) => new THREE.Vector3(cell.x * CELL_WIDTH, cell.y * COURS
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const adjacent = (cell) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, z]) => ({ x: cell.x + x, y: cell.y, z: cell.z + z }));
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const canStudyArt = ({ kind }) => ['free-build', 'painting', 'exhibit', 'original-sculpture'].includes(kind);
 
 class WalkableSplatSpace {
   constructor(museum, pieces, meadow, atelier) {
@@ -43,8 +45,10 @@ class WalkableSplatSpace {
   allows(cell) {
     const { x, z } = position(cell);
     const lowerMeadow = this.atelier && z >= -23 && z < -20.6 && x > -33.5 && x < -17.3 && Math.abs(x + 24.7) > 2;
-    const eligible = this.meadow ? meadowPatch(x, z) || lowerMeadow : z >= 12.5 && z <= 28 && Math.abs(x) >= 2.8 && Math.abs(x) <= 22;
+    const plaza = z >= 12.5 && z <= 28 && Math.abs(x) >= 3.2 && Math.abs(x) <= 22;
+    const eligible = plaza || (this.meadow && (meadowPatch(x, z) || lowerMeadow));
     if (!eligible) return false;
+    if (cell.y === 0 && this.keepClear?.some((point) => distance(point, { x, z }) < 1.35)) return false;
     if (![[-0.62, -0.62], [-0.62, 0.62], [0.62, -0.62], [0.62, 0.62]].every(([dx, dz]) => this.museum._isWalkable(x + dx, z + dz))) return false;
     return !(this.planningObstacles ?? this.museum.getObstacles()).some((obstacle) => !obstacle.freeSplat
       && Math.hypot(x - obstacle.x, z - obstacle.z) < obstacle.r + 0.65);
@@ -78,18 +82,19 @@ class WalkableSplatSpace {
     });
   }
 
-  store(id) {
-    const result = this.field.remove(id);
-    if (!result.ok) return null;
-    const { mesh } = this.meshes.get(id);
-    this.group.remove(mesh.pointsMesh);
-    mesh.geometry.dispose();
-    mesh.material.dispose();
-    this.meshes.delete(id);
-    const obstacle = this.museum.decorObstacles.findIndex((item) => item.pieceId === id);
-    if (obstacle >= 0) this.museum.decorObstacles.splice(obstacle, 1);
-    this.refreshSubjects();
-    return result.piece;
+  storeGroup(ids) {
+    const pieces = this.field.removeGroup(ids);
+    for (const { id } of pieces) {
+      const { mesh } = this.meshes.get(id);
+      this.group.remove(mesh.pointsMesh);
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+      this.meshes.delete(id);
+      const obstacle = this.museum.decorObstacles.findIndex((item) => item.pieceId === id);
+      if (obstacle >= 0) this.museum.decorObstacles.splice(obstacle, 1);
+    }
+    if (pieces.length) this.refreshSubjects();
+    return pieces;
   }
 
   standsNear(target, actorPosition) {
@@ -105,14 +110,14 @@ class WalkableSplatSpace {
     return this.standsNear(target, actorPosition)[0];
   }
 
-  routeChecker(ignoredPiece) {
+  routeChecker(ignored = new Set()) {
     const obstacles = this.planningObstacles ?? this.museum.getObstacles();
     if (!this.atelier) return (x, z) => this.museum._isWalkable(x, z)
       && !obstacles.some((item) => Math.hypot(x - item.x, z - item.z) < item.r + 0.48);
     const cells = new Map();
     const index = (value) => Math.floor(value / 2);
     for (const obstacle of obstacles) {
-      if (ignoredPiece && obstacle.pieceId === ignoredPiece) continue;
+      if (ignored.has(obstacle.pieceId)) continue;
       const radius = obstacle.r + 0.48;
       for (let x = index(obstacle.x - radius); x <= index(obstacle.x + radius); x++) {
         for (let z = index(obstacle.z - radius); z <= index(obstacle.z + radius); z++) {
@@ -124,6 +129,47 @@ class WalkableSplatSpace {
     }
     return (x, z) => this.museum._isWalkable(x, z)
       && !(cells.get(`${index(x)}/${index(z)}`) ?? []).some((item) => Math.hypot(x - item.x, z - item.z) < item.r + 0.48);
+  }
+
+  findExit(here, clear) {
+    for (const radius of [2.35, 3.45]) {
+      for (let index = 0; index < 12; index++) {
+        const angle = index * Math.PI / 6;
+        const end = { x: here.x + Math.cos(angle) * radius, z: here.z + Math.sin(angle) * radius };
+        if (clear(end.x, end.z) && clearSegment(here, end, clear)) return end;
+      }
+    }
+    return null;
+  }
+
+  preservesExit(cell, actors) {
+    if (cell.y !== 0) return true;
+    const point = position(cell);
+    const near = actors.filter((actor) => distance(actor.group.position, point) < 3.4);
+    if (!near.length) return true;
+    const clear = this.routeChecker();
+    const placed = (x, z) => clear(x, z) && distance({ x, z }, point) >= 0.99;
+    return near.every(({ group }) => !this.findExit(group.position, clear) || this.findExit(group.position, placed));
+  }
+
+  clearancePlan(here, active) {
+    if (this.findExit(here, this.routeChecker())) return null;
+    const nearby = this.field.pieces.filter((piece) => piece.cell.y === 0 && distance(here, position(piece.cell)) < 2.5)
+      .sort((a, b) => Number(active.has(a.id)) - Number(active.has(b.id))
+        || distance(here, position(a.cell)) - distance(here, position(b.cell))).slice(0, 6);
+    const checks = nearby.map((piece) => this.field.storagePlan(piece.id));
+    for (let i = 0; i < nearby.length; i++) {
+      const group = checks[i];
+      if (group.length && this.findExit(here, this.routeChecker(new Set(group)))) return { remove: group, base: nearby[i] };
+    }
+    for (let i = 0; i < nearby.length; i++) {
+      for (let j = i + 1; j < nearby.length; j++) {
+        const combined = new Set([...checks[i], ...checks[j]]);
+        const remove = [...combined].sort((a, b) => this.field.byId(b).cell.y - this.field.byId(a).cell.y);
+        if (this.findExit(here, this.routeChecker(combined))) return { remove, base: nearby[i] };
+      }
+    }
+    return null;
   }
 
   nearbyGround(actor) {
@@ -161,8 +207,11 @@ function prepareActions(space, state, retinal, actor) {
     const stand = point && space.standNear(point, here);
     if (stand) candidates.push({ action, score: score - repeated(action), cell, point, stand, subject, piece, orientation });
   };
-  const ground = space.nearbyGround(actor)[0];
-  if (ground) add(options.length ? 'roam' : 'foundation', options.length ? 0.46 : 0.88, ground);
+  const ground = space.nearbyGround(actor);
+  for (const [index, cell] of ground.slice(0, 3).entries()) {
+    add('foundation', (options.length ? 0.68 : 0.88) - index * 0.037, cell);
+  }
+  if (ground[0] && !options.length) add('roam', 0.54, ground[0]);
   const shapes = new Set();
   for (const piece of options) {
     const { cell } = piece;
@@ -191,38 +240,23 @@ function prepareActions(space, state, retinal, actor) {
   if (seen?.position && seen.kind !== 'companion' && seen.kind !== 'visitor') {
     const unfamiliar = !mine && !memory.some((entry) => entry.action === 'study' && entry.subjectId === seen.id && entry.seen);
     add('study', 0.55 + (seen.retinaPct < 23 ? 0.07 : 0) + (unfamiliar ? 0.15 : 0), null, seen);
-    if ((state.id === 'mook' || space.atelier) && ['free-build', 'painting', 'exhibit', 'original-sculpture'].includes(seen.kind)) {
-      const freshStudy = state.id === 'mush' && !memory.slice(-7).some((event) => event.action === 'paint') ? 0.14 : 0;
-      add('paint', 0.66 + (seen.edgeComplexity ?? 0) * 0.2 + freshStudy, null, seen);
+  }
+  if (state.id === 'mook' || space.atelier) {
+    const references = [];
+    if (seen && canStudyArt(seen) && seen.retinaPct >= 2) references.push(seen);
+    for (const item of (retinal?.visibleRoomItems ?? []).filter(canStudyArt)) {
+      if (item.id === seen?.id || references.length >= 3) continue;
+      const sample = state.eye.observeVisibleSubject(item.id, 0, true);
+      if (sample) references.push(sample);
+    }
+    for (const reference of references) {
+      const point = new THREE.Vector3().fromArray(reference.focusPosition ?? reference.position);
+      const readyView = reference.id === seen?.id ? 0.07 : 0;
+      candidates.push({ action: 'paint', point, stand: here.clone(), subject: reference,
+        score: 0.66 + (reference.edgeComplexity ?? 0) * 0.25 + readyView });
     }
   }
   return candidates;
-}
-
-const meadowNodes = {
-  mook: {
-    create: ['act-sculpt', 'atelier-r'], paint: ['act-paint', 'visual-v1'], study: ['visual-v1', 'pfc'],
-    roam: ['visual-v1', 'pfc'], resume: ['hippocampus', 'atelier-r'], eat: ['act-rest', 'amygdala'],
-    collaborate: ['hippocampus', 'heart-crew'], review: ['pfc', 'visual-v1'], retire: ['act-fix', 'pfc'], buy: ['atelier-r', 'pfc'],
-    polish: ['act-fix', 'visual-v1'], garden: ['atelier-r', 'hippocampus'],
-  },
-  mush: {
-    create: ['hop-motor', 'spore-sense'], paint: ['spore-sense', 'hop-motor'], study: ['spore-sense', 'lore-cap'],
-    roam: ['mush-roam', 'spore-sense'], resume: ['lore-cap', 'spore-sense'], eat: ['first-mate', 'mush-cheer'],
-    collaborate: ['first-mate', 'spore-sense'], review: ['spore-sense', 'lore-cap'], retire: ['hop-motor', 'lore-cap'], buy: ['lore-cap', 'spore-sense'],
-    polish: ['first-mate', 'spore-sense'], garden: ['mush-roam', 'lore-cap'],
-  },
-};
-const workActions = new Set(['foundation', 'extend', 'stack', 'lean', 'join', 'revise']);
-
-function brainActivity(state, candidates) {
-  return Object.fromEntries([...new Set(candidates.map(({ action }) => action))].map((action) => {
-    const group = workActions.has(action) ? 'create' : action === 'rest' ? 'eat' : action;
-    const nodes = meadowNodes[state.id][group];
-    const readings = Object.fromEntries(nodes.map((node) => [node, state.actor.headBrain.getNodeActivation(node)]));
-    const [motor, sensory] = Object.values(readings);
-    return [action, { value: motor * 0.66 + sensory * 0.34, readings }];
-  }));
 }
 
 function newDay(id, saved) {
@@ -261,10 +295,8 @@ function readFieldMemory({ actor }) {
     .map((record) => ({ ...record.visual.courtyard, id: record.id, quality: record.outcome }));
 }
 
-function rememberFieldOutcome({ actor }, { id, quality, action, subjectId, form, supported, seen }, sight = null) {
-  const { log } = actor.headBrain.experiences;
-  log.remember({ id: `courtyard:${id}`, sight, action: action === 'paint' ? 'paint' : `courtyard-${action}`, outcome: quality,
-    visual: { courtyard: { action, subjectId, form, supported, seen } } });
+function rememberFieldOutcome(state, result, sight = null) {
+  state.cortex.learnResult(result, sight);
 }
 
 export async function openFieldRehearsal({ museum, curator, mook, mush, vision, mushVision, life, meadow = false, atelier = false,
@@ -340,6 +372,9 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
   const pantry = meadow ? new THREE.Vector3(-24.35, 0, -19.4) : null;
   const counter = atelier ? new THREE.Vector3(-22.5, 0, -21.85) : null;
   const meadowEntrance = atelier ? new THREE.Vector3(-23.3, 0.04, -13.55) : null;
+  if (atelier) space.keepClear = [
+    pantry.clone().add(new THREE.Vector3(0, 0, 2.1)), pantry.clone().add(new THREE.Vector3(0.9, 0, 3.2)), meadowEntrance,
+  ];
   if (atelier) museum.restorePedestalCare(saved?.atelier?.care);
   if (meadow) {
     addPantry(museum, pantry);
@@ -362,15 +397,15 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
   const states = [
     { id: 'mook', actor: mook, eye: vision, spawn: meadow ? [-29.5, 0.04, -13.4] : [-3.5, 0.04, 15.8], move: (dest, focus) => mook.moveTo(dest, focus) },
     { id: 'mush', actor: mush, eye: mushVision, spawn: meadow ? [-19.2, 0.02, -14.2] : [3.5, 0.02, 15.8], move: (dest, focus) => mush.goTo(dest, focus) },
-  ].map((state) => ({ ...state, day: meadow ? newDay(state.id, saved?.meadow?.[state.id]) : null,
-    pending: null, next: 0, gaze: '', retinal: null, blockedUntil: new Map(), routeFrustration: 0 }));
+  ].map((state) => ({ ...state, cortex: state.actor.headBrain.studioCortex, day: meadow ? newDay(state.id, saved?.meadow?.[state.id]) : null,
+    pending: null, next: 0, gaze: '', retinal: null, blockedUntil: new Map(), routeFrustration: 0, idleSince: null }));
   for (const state of states) if (flow) {
     const attention = new StudioAttention();
     const earlier = saved?.flow?.attention?.[state.id];
     attention.lowestGain = earlier?.minimumGain ?? 1;
     attention.graceFrames = earlier?.graceFrames ?? 0;
     state.eye.studioAttention = attention;
-    state.choices = [];
+    state.cortex.recent = (saved?.studioChoices?.[state.id] ?? []).slice(-12);
   }
   if (meadow) life.restoreVitals(saved?.vitals);
   for (const state of states) {
@@ -613,6 +648,7 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
         .filter((entry) => compound || entry.visual?.meadowProject || entry.visual?.courtyard).slice(-450)])),
       paintings: museum.exportMookPaintings().slice(-12), artMastery: mook.headBrain.state.artMastery,
       positions: Object.fromEntries(states.map((state) => [state.id, state.actor.group.position.toArray()])),
+      studioChoices: Object.fromEntries(states.map((state) => [state.id, state.cortex.recent])),
       eyes: Object.fromEntries(states.map((state) => [state.id, state.eye.eyePreviewCanvas.toDataURL('image/jpeg', 0.86)])),
     };
     if (meadow) Object.assign(value, {
@@ -775,8 +811,11 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
     const known = new Set(memories.filter((entry) => entry.seen).map((entry) => entry.subjectId));
     const collaborating = project?.people?.length > 1 && !project.done
       && states.every((person) => person.day.project?.id === project.id);
-    const owned = options.filter((item) => !collaborating || !workActions.has(item.action)
-      || (!project.votes[state.id] && item.cell && distance(position(project.anchor), position(item.cell)) <= 6.15));
+    const owned = options.map((item) => {
+      if (!collaborating || !workActions.has(item.action) || !item.cell) return item;
+      const withinProject = distance(position(project.anchor), position(item.cell)) <= 6.15;
+      return { ...item, score: item.score + (withinProject && !project.votes[state.id] ? 0.08 : -0.07) };
+    });
     const energy = life.getState()[`${state.id}Energy`];
     if (energy >= 12 && hunger < 0.87) {
       const reserved = new Set(states.filter((person) => person !== state).map((person) => person.pending?.turn.pedestal));
@@ -828,6 +867,11 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
     }
     const activePieces = new Set([...projects.values()].filter((item) => !item.done || seconds - (item.completedAt ?? -Infinity) < 65)
       .flatMap((item) => item.pieces));
+    if (state.routeFrustration >= 2 || state.idleSince !== null && seconds - state.idleSince > 9) {
+      const recovery = space.clearancePlan(here, activePieces);
+      if (recovery) owned.push({ action: 'retire', point: position(recovery.base.cell), stand: here.clone(), piece: recovery.base,
+        score: 1.75, recovery, workReason: 'to reopen a walking route' });
+    }
     const around = space.field.pieces.filter(({ cell }) => distance(position(cell), here) < 4.8 && cell.z * CELL_WIDTH < -8);
     for (const piece of around.filter(({ builder, id }) => builder === state.id && !activePieces.has(id))) {
       if (!space.field.canRemove(piece.id)) continue;
@@ -851,15 +895,15 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
     return owned.filter(({ action }) => (state.blockedUntil.get(action) ?? 0) <= seconds);
   }
 
-  function chooseReachable(state, candidates, memory) {
+  function chooseReachable(state, candidates, context) {
     const here = state.actor.group.position;
     const clear = space.routeChecker();
     let available = candidates;
     for (let attempt = 0; attempt < 9 && available.length; attempt++) {
-      const decision = rankMeadowChoice(available, memory, brainActivity(state, available));
+      const decision = state.cortex.choose(available, context);
       const { choice } = decision;
       if (!choice) break;
-      if (distance(here, choice.stand) < 0.58) return withEscape(state, decision);
+      if (distance(here, choice.stand) < 0.58) return decision;
       const targets = [choice.stand, ...space.standsNear(choice.point, here).slice(0, 4)];
       for (const target of targets) {
         const route = meadowRoute(here, target, clear, distance(here, target) > 11 ? 7300 : 2300);
@@ -871,24 +915,7 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
       state.routeFrustration++;
       available = available.filter((option) => distance(option.point, choice.point) > 0.1 || option.action !== choice.action);
     }
-    return withEscape(state, rankMeadowChoice(available.filter(({ stand }) => distance(here, stand) < 0.58), memory, {}));
-  }
-
-  function withEscape(state, decision) {
-    if (!compound || (decision.choice && decision.choice.action !== 'rest')
-      || state.day.hunger < 0.72 || state.routeFrustration < 2) return decision;
-    const here = state.actor.group.position;
-    const protectedPieces = new Set([...projects.values()].filter((item) => !item.done).flatMap((item) => item.pieces));
-    const nearby = space.field.pieces.filter(({ builder, cell, id }) => builder === state.id && cell.y === 0
-      && distance(here, position(cell)) <= 2.8 && space.field.canRemove(id))
-      .sort((a, b) => Number(protectedPieces.has(a.id)) - Number(protectedPieces.has(b.id))
-        || distance(here, position(a.cell)) - distance(here, position(b.cell)));
-    const goals = space.standsNear(pantry, here);
-    const piece = clearingForRoute(here, goals, nearby, (id) => space.routeChecker(id));
-    if (!piece) return decision;
-    const choice = { action: 'retire', score: 1, point: position(piece.cell), stand: here.clone(), piece,
-      workReason: 'to reopen the route to the food table', opensAccess: true, learnedFrom: null };
-    return { choice, ranked: [choice], comparison: choice };
+    return state.cortex.choose(available.filter(({ stand }) => distance(here, stand) < 0.58), context);
   }
 
   function meadowOptions(state, options, seconds) {
@@ -907,27 +934,12 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
     const offset = state.id === 'mook' ? -0.85 : 0.85;
     const stand = atelier ? space.standNear(pantry, here) : pantry.clone().add(new THREE.Vector3(offset, 0.04, 1.75));
     viable.push(...foodOptions({ here, stand, pantry, points: museum.workshop.getState().points, hunger, energy, memory: readFieldMemory(state) }));
+    if (hunger >= 0.83) viable.push({ action: 'eat', food: BASIC_FOOD, carried: true, point: here.clone(),
+      stand: here.clone(), score: 0.59 + Math.min(0.23, state.routeFrustration * 0.07) });
     viable.push({ action: 'rest', point: here.clone(), stand: here.clone(), score: 0.22 + (100 - energy) * 0.009 - hunger * 0.13 });
-    if (compound && !easelReserved && hunger < 0.72 && energy >= 12) {
-      const eye = state.retinal?.foveaSubject;
-      if (eye && ['exhibit', 'painting', 'original-sculpture', 'free-build'].includes(eye.kind)) {
-        const records = state.actor.headBrain.experiences.log.entries;
-        const lastStudy = connections.findLast(({ actor }) => actor === state.id);
-        const canReflect = seconds - (lastStudy?.seconds ?? -Infinity) > 35;
-        const recalled = canReflect && recalledStudies(records, recalledIds, importedIds).sort((a, b) =>
-          Number(importedIds.has(b.id)) - Number(importedIds.has(a.id))
-          || Number(b.sight.label === eye.subject) - Number(a.sight.label === eye.subject) || b.outcome - a.outcome)[0];
-        const question = state.actor.headBrain.getPendingOpenQuestions?.()[0];
-        const point = new THREE.Vector3().fromArray(eye.position);
-        const stand = space.standNear(point, here);
-        if ((recalled || question) && stand) viable.push({
-          action: 'paint', point, stand, subject: eye, recalled, question,
-          score: 1.02 + (recalled?.outcome ?? 0.64) * 0.31 - hunger * 0.18 - distance(here, stand) * 0.014,
-        });
-      }
-    }
     if (atelier) viable = atelierOptions(state, viable, seconds);
-    return viable.filter((item) => (state.blockedUntil.get(item.action) ?? 0) <= seconds);
+    return viable.filter((item) => (state.blockedUntil.get(item.action) ?? 0) <= seconds
+      && (state.blockedUntil.get(`${item.action}:${item.subject?.id}`) ?? 0) <= seconds);
   }
 
   function finishSmallAction(state, seconds) {
@@ -982,13 +994,13 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
     if (action === 'retire') {
       const stillInUse = [...projects.values()].some((item) =>
         (!item.done || seconds - (item.completedAt ?? -Infinity) < 65) && item.pieces.includes(turn.piece.id));
-      const opensAccess = turn.opensAccess && clearingForRoute(state.actor.group.position, space.standsNear(pantry, state.actor.group.position),
-        [turn.piece], (id) => space.routeChecker(id));
-      const piece = turn.piece.builder === state.id && (!stillInUse || opensAccess) ? space.store(turn.piece.id) : null;
-      if (piece) {
-        stored.push({ piece, actor: state.id, at: seconds, reason: turn.workReason, access: Boolean(opensAccess) });
-        for (const project of projects.values()) {
-          if (opensAccess && !project.done && project.pieces.includes(piece.id)) sendProjectUpdate({ ...project, votes: {} }, seconds);
+      const ignored = new Set(turn.recovery?.remove ?? []);
+      const samePlan = turn.recovery && space.findExit(state.actor.group.position, space.routeChecker(ignored));
+      const ids = samePlan ? turn.recovery.remove : !turn.recovery && turn.piece.builder === state.id && !stillInUse ? [turn.piece.id] : [];
+      for (const piece of space.storeGroup(ids)) {
+        stored.push({ piece, actor: state.id, at: seconds, reason: turn.workReason, access: Boolean(samePlan) });
+        if (samePlan) for (const project of projects.values()) {
+          if (!project.done && project.pieces.includes(piece.id)) sendProjectUpdate({ ...project, votes: {} }, seconds);
         }
         state.routeFrustration = Math.max(0, state.routeFrustration - 1);
         museum.workshop.awardPoints(2, 'stored sculpture with its original design');
@@ -1045,7 +1057,7 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
     if (action === 'eat') {
       const energy = life.getState()[`${state.id}Energy`];
       const before = museum.workshop.getState().points;
-      const paid = museum.workshop.spendPoints(food.cost);
+      const paid = food.cost === 0 ? { ok: true, points: before } : museum.workshop.spendPoints(food.cost);
       if (!paid.ok) {
         record(state, { type: 'blocked', text: `looked at the menu and saved their points.` }, seconds);
         return finishSmallAction(state, seconds);
@@ -1067,7 +1079,8 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
       sightFromFovea(state.eye.artistSight?.foveaSubject));
       record(state, { type: 'meal', food: food.id, cost: food.cost, pointsBefore: before, pointsAfter: paid.points,
         energyBefore: energy, energyAfter: afterEnergy,
-        text: `spent ${food.cost} points on ${food.label} · ${before} → ${paid.points} points, ${energy} → ${afterEnergy} energy.` }, seconds);
+        text: food.cost ? `spent ${food.cost} points on ${food.label} · ${before} → ${paid.points} points, ${energy} → ${afterEnergy} energy.`
+          : `had basic bread and water${pending.turn.carried ? ' from the packed provisions' : ' at the food table'} · ${energy} → ${afterEnergy} energy.` }, seconds);
     } else if (action === 'resume' && project && !project.done) {
       const restored = { ...advanceProject(project, { kind: 'return' }), afterReturn: true };
       keepProject(state, restored, seconds);
@@ -1084,10 +1097,12 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
   function beginAction(state, decision, seconds) {
     const { choice, comparison, changed, withoutBrain } = decision;
     const decisionId = `${state.id}:${seconds.toFixed(3)}`;
+    if (choice.action === 'rest') state.idleSince ??= seconds;
+    else if (choice.action !== 'eat') state.idleSince = null;
     const focusPoint = choice.point.clone();
     focusPoint.y += 0.48;
     const seen = state.retinal?.foveaSubject;
-    const source = seen?.subject ?? (meadow ? 'the meadow' : 'open courtyard');
+    const source = choice.subject?.subject ?? seen?.subject ?? (meadow ? 'the meadow' : 'open courtyard');
     const explanation = changed ? ` An earlier choice to ${labels[choice.learnedFrom.action]} raised this above the option to ${labels[comparison.action]}.` : '';
     const neuralChange = withoutBrain && withoutBrain.action !== choice.action
       ? ` Without the sampled brain activity, the same options favored “${labels[withoutBrain.action]}.”` : '';
@@ -1095,10 +1110,7 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
       evidence: choice.learnedFrom?.id ?? null, baseline: Number(comparison.score.toFixed(3)), score: Number(choice.score.toFixed(3)),
       withoutBrain: withoutBrain?.action, brain: choice.brain?.readings, projectId: state.day?.project?.id,
       waypoints: choice.route?.length, text: `chose to ${labels[choice.action]} while looking at ${source}.${explanation}${neuralChange}` }, seconds);
-    const group = workActions.has(choice.action) ? 'create' : choice.action === 'rest' ? 'eat' : choice.action;
-    const actId = meadow ? meadowNodes[state.id][group][0]
-      : state.id === 'mook' ? choice.action === 'paint' ? 'act-paint' : 'act-sculpt' : 'mush-roam';
-    state.actor.headBrain.fireNode(actId, 1.14);
+    state.cortex.commit(choice, seconds);
     const scene = state.retinal;
     const sight = sightFromFovea(seen) ?? (meadow && scene?.capturedAt ? {
       subjectId: 'meadow-light', label: 'the meadow light', room: 'meadow', lightMood: scene.lightMood,
@@ -1112,8 +1124,6 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
       const gap = decision.ranked.length > 1 ? choice.score - decision.ranked[1].score : 1;
       const duration = thoughtDuration(state.id, gap);
       const medium = choice.action === 'paint' ? 'paint' : workActions.has(choice.action) ? 'sculpt' : 'observe';
-      state.choices.push({ action: choice.action, subject: seen?.id });
-      if (state.choices.length > 8) state.choices.shift();
       state.actor.lookAt?.(focusPoint);
       if (state.id === 'mush' && distance(state.actor.group.position, focusPoint) > 0.4) state.actor.activityLook = focusPoint;
       Object.assign(pending, { phase: 'consider', readyAt: seconds + duration, medium });
@@ -1194,6 +1204,19 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
       if (flow) countTravel(state, 'arrived');
       if (pending.turn.action !== 'rest') state.routeFrustration = Math.max(0, state.routeFrustration - 1);
       if (atelier && pending.turn.route?.length > 1) counters.arrivedViaDetour = (counters.arrivedViaDetour ?? 0) + 1;
+      if (pending.turn.action === 'paint' || pending.turn.action === 'study' || workActions.has(pending.turn.action)) {
+        const reference = pending.turn.subject ?? pending.before;
+        if (reference?.position && (pending.turn.subject || distance(actor.group.position, new THREE.Vector3().fromArray(reference.position)) < 8)) {
+          const target = new THREE.Vector3().fromArray(reference.focusPosition ?? reference.position);
+          if (!reference.focusPosition) target.y += 0.52;
+          state.eye.artistFocus = target;
+          actor.lookAt?.(state.eye.artistFocus);
+          if (state.id === 'mush') actor.activityLook = state.eye.artistFocus;
+        }
+        (state.id === 'mook' ? actor.waypoints : actor.activityWaypoints).length = 0;
+        Object.assign(pending, { phase: 'observe', afterFrame: state.eye.artistSight?.capturedAt ?? 0, observeUntil: seconds + 4.4 });
+        return;
+      }
       if (!flow || pending.medium === 'observe') {
         doWork(state, pending, seconds);
         return;
@@ -1220,12 +1243,47 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
     if (failed) {
       if (flow) recordReroute(state, pending, seconds, 'reconsidered');
       state.pending = null;
+      (state.id === 'mook' ? actor.waypoints : actor.activityWaypoints).length = 0;
       state.next = seconds + 1.1;
       if (meadow) state.blockedUntil.set(pending.turn.action, seconds + 9);
       state.routeFrustration++;
       record(state, { type: 'blocked', action: pending.turn.action, decisionId: pending.decisionId,
         text: `couldn’t reach the spot to ${labels[pending.turn.action]} and reconsidered.` }, seconds);
     }
+  }
+
+  function observeBeforeWork(state, pending, seconds) {
+    const current = state.eye.artistSight;
+    const subject = pending.turn.subject?.id;
+    const reference = subject ?? pending.before?.id;
+    if (current?.capturedAt <= pending.afterFrame && seconds < pending.observeUntil) return;
+    const observed = state.eye.observeVisibleSubject(reference, pending.afterFrame);
+    if (subject && !observed) {
+      if (seconds < pending.observeUntil) return;
+      state.eye.artistFocus = null;
+      state.blockedUntil.set(`${pending.turn.action}:${subject}`, seconds + 18);
+      record(state, { type: 'blocked', action: pending.turn.action, decisionId: pending.decisionId,
+        text: `looked for ${pending.turn.subject.subject} and waited for a clearer view.` }, seconds);
+      finishSmallAction(state, seconds);
+      return;
+    }
+    if (!observed && current?.capturedAt <= pending.afterFrame) {
+      state.eye.artistFocus = null;
+      return finishSmallAction(state, seconds);
+    }
+    pending.observed = observed ?? (current?.foveaSubject?.grid8x8 ? current.foveaSubject : {
+      id: 'studio-surroundings', subject: 'the studio surroundings', grid8x8: current?.sceneGrid8x8,
+      paletteHexes: current?.swatches?.map(({ hex }) => hex), paletteNames: current?.swatches?.map(({ name }) => name),
+      edgeComplexity: current?.edgeEnergy, lightMood: current?.lightMood, retinaPct: 100,
+    });
+    pending.sight = sightFromFovea(pending.observed);
+    state.cortex.observe(pending.decisionId, pending.observed);
+    state.eye.artistFocus = null;
+    if (!flow || pending.medium === 'observe') return doWork(state, pending, seconds);
+    const duration = STUDIO_TEMPO[state.id].windup;
+    Object.assign(pending, { phase: 'windup', readyAt: seconds + duration, atStand: seconds });
+    state.gesture = { phase: 'windup', medium: pending.medium, at: seconds, duration };
+    motionRecord(state, 'windup', seconds, { action: pending.turn.action, plannedMs: Math.round(duration * 1000) });
   }
 
   function stepMotion(state, seconds) {
@@ -1241,6 +1299,7 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
     if (!pending) return;
     if (pending.phase === 'consider' && seconds >= pending.readyAt) startTravel(state, pending, seconds);
     else if (pending.phase === 'travel') handleTravel(state, pending, seconds);
+    else if (pending.phase === 'observe') observeBeforeWork(state, pending, seconds);
     else if (pending.phase === 'windup' && seconds >= pending.readyAt) {
       pending.contactCapture = state.eye.artistSight?.capturedAt;
       doWork(state, pending, seconds);
@@ -1256,7 +1315,7 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
   }
 
   function doWork(state, pending, seconds) {
-    const { turn, before } = pending;
+    const { turn } = pending;
     const { actor, id } = state;
     if (['collaborate', 'review', 'retire', 'buy', 'polish', 'garden'].includes(turn.action)) return doAtelierWork(state, pending, seconds);
     if (['eat', 'resume', 'rest'].includes(turn.action)) return doMeadowLife(state, pending, seconds);
@@ -1267,20 +1326,13 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
     }
     if (turn.action === 'paint') {
       const { question, recalled } = turn;
-      const newView = state.eye.artistSight?.foveaSubject;
-      const observed = newView?.id === turn.subject?.id ? newView : before;
+      const observed = pending.observed;
+      const plan = state.cortex.paintPlan(pending.decisionId, observed, turn);
+      if (!plan) return finishSmallAction(state, seconds);
       const subject = question?.topic ?? (turn.subject?.subject || 'Courtyard Study');
       const echo = recalled?.action === 'sculpt' ? 'Structure study' : recalled?.action === 'paint' ? 'Color study' : 'Framing study';
       const suffix = id === 'mush' ? 'Mush' : meadow ? 'Meadow' : 'Courtyard';
       const title = question ? `${subject} · Reply` : recalled ? `${echo} · ${subject}` : `${subject} · ${suffix}`;
-      const plan = { medium: 'splat', paintRhythm: (before?.symmetry ?? 0.55) > 0.62 ? 'layered' : 'loose', visualConcept: before,
-        palette: { colors: before?.paletteHexes || [] }, studySeed: `${turn.subject?.id}:${readFieldMemory(state).length}` };
-      if (recalled) {
-        plan.palette.colors = studyPigments(observed, recalled.sight);
-        plan.visualConcept = observed;
-        plan.paintRhythm = recalled.action === 'sculpt' ? 'layered' : 'loose';
-        plan.studySeed += `:${recalled.id}`;
-      }
       const room = meadow ? 'Meadow' : 'Courtyard';
       museum.workshop.moveEaselTo(actor.group.position.x - 0.62, actor.group.position.z + 0.8, actor.currentYaw, room);
       const work = museum.workshop.paintOnEasel(title, subject, id === 'mush' ? 4 : 6, plan);
@@ -1288,40 +1340,22 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
         life.spendEnergy(id, 5);
         state.day.hunger = clampUnit(state.day.hunger + 0.054);
       }
-      const pigment = before?.paletteHexes?.[0] || '#ef729a';
+      const pigment = observed.paletteHexes?.[0] || '#ef729a';
       if (id === 'mook') actor.startEaselPainting(pigment, 4.6);
-      const evaluation = evaluatePaintingFidelity(work.canvas, plan.visualConcept, actor.headBrain.getArtMastery?.() ?? null);
-      actor.headBrain.learnFromArtAttempt?.({ mode: 'paint', subject, evaluation });
-      actor.headBrain.rememberArtOutcome?.(before, 'paint', evaluation, {
-        note: `${room} study · ${work.splatMarks.length} marks`, ...(compound ? { visual: { routinePainting: true } } : {}),
-      });
-      const sources = [question?.id, recalled?.id].filter(Boolean);
-      const painting = museum.hangMookPainting({ ...work, artist: id === 'mush' ? "Mush's Workshop" : "Mook's Workshop",
-        styleMeta: sources.length ? { sources, palette: plan.palette.colors } : null });
-      if (painting && sources.length) {
-        if (question) actor.headBrain.resolveOpenQuestion(question.id, `Hung “${painting.title}” in the gallery.`, painting.artId);
-        if (recalled) recalledIds.add(recalled.id);
-        const source = recalled ? `reused pigments from an earlier ${recalled.action === 'sculpt' ? 'sculpture' : recalled.action === 'paint' ? 'painting' : 'eye study'} of ${recalled.label}` : 'came back to a visitor question';
-        connections.push({ actor: id, seconds, sources, artwork: painting.artId, sight: observed?.id,
-          text: `hung “${painting.title}” with ${work.splatMarks.length} splats, combining ${observed?.subject ?? 'the current view'} with memory. ${nameOf(id)} ${source}.` });
-        actor.headBrain.experiences.log.remember({
-          id: `gallery-study:${pending.decisionId}`, label: painting.title, sight: sightFromFovea(observed), action: 'paint',
-          outcome: evaluation.overallPct / 100, visual: { sources, artwork: painting.artId, pigments: plan.palette.colors },
-        });
-      }
-      if (atelier) record(state, { type: 'painting', title: work.title, subject, marks: work.splatMarks.length,
-        text: `hung “${work.title}” after painting it with ${work.splatMarks.length} pigment splats.` }, seconds);
-      Object.assign(pending, { phase: 'check', deadline: seconds + 4.8, checkAfter: seconds + 4.2, expected: turn.subject?.id,
-        quality: evaluation.overallPct / 100, made: `${work.title} · ${work.splatMarks.length} pigment splats`, image: work.thumb });
+      pending.work = { work, plan };
+      pending.phase = 'drawing';
+      record(state, { type: 'drawing', subject: observed.subject, reference: observed.id, decisionId: pending.decisionId,
+        text: `set up the easel after seeing ${observed.subject} from the painting spot.` }, seconds);
       return;
     }
-    const motors = actor.headBrain.getBodyMotorState();
     const stock = atelier && state.day.supply?.uses > 0 ? state.day.supply : null;
-    const plan = useMaterial(planFieldPiece({ actor: id, action: turn.action, cell: turn.cell, sight: pending.sight,
-      previous: turn.action === 'revise' ? turn.piece?.plan : null,
-      recentForms: readFieldMemory(state).map((entry) => entry.form).filter(Boolean).slice(-4),
-      drive: motors.rightHandDrive ?? motors.tacticalFocus, yaw: turn.orientation ?? actor.currentYaw,
-      purpose: atelier && !state.day.project?.done ? state.day.project?.intent : null }), stock);
+    const plan = state.cortex.sculpturePlan(turn, pending.sight, turn.orientation ?? actor.currentYaw,
+      readFieldMemory(state), state.day?.project, stock);
+    if (atelier && turn.action !== 'revise' && !space.preservesExit(turn.cell, states.map(({ actor }) => actor))) {
+      state.blockedUntil.set(`site:${turn.cell.x}/${turn.cell.y}/${turn.cell.z}`, seconds + 18);
+      record(state, { type: 'blocked', action: turn.action, decisionId: pending.decisionId, text: 'left the walking route open.' }, seconds);
+      return finishSmallAction(state, seconds);
+    }
     const result = turn.action === 'revise' ? space.field.revise(turn.piece.id, id, plan) : space.field.place(turn.cell, id, plan);
     if (!result.ok) {
       record(state, { type: 'blocked', text: `left the occupied or unsupported space alone.` }, seconds);
@@ -1330,7 +1364,8 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
       return;
     }
     const count = space.show(result.piece);
-    if (stock) {
+    pending.sculpture = result.piece;
+    if (stock && plan.material === stock.id) {
       state.day.supply = { ...stock, uses: stock.uses - 1 };
       if (stock.uses === stock.purchasedUses) {
         record(state, { type: 'used-material', material: stock.id, pieceId: result.piece.id,
@@ -1340,6 +1375,7 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
     if (meadow) {
       life.spendEnergy(id, 7);
       state.day.hunger = clampUnit(state.day.hunger + (turn.action === 'revise' ? 0.035 : 0.089));
+      museum.workshop.awardPoints(2, turn.action === 'revise' ? 'revised a studio sculpture' : 'placed a supported studio sculpture');
     }
     if (!flow) {
       if (id === 'mook') actor.startSculpting(1.7);
@@ -1348,10 +1384,47 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
     Object.assign(pending, { phase: 'check', deadline: seconds + 3.6, checkAfter: seconds + (flow ? 0.50 : 0.7), expected: `field:${result.piece.id}`,
       made: `${plan.form} at course ${turn.cell.y + 1} · ${count.toLocaleString()} splats`, form: plan.form,
       supported: space.field.supported(result.piece.cell), cell: turn.cell, pieceId: result.piece.id });
+    const resultFocus = position(turn.cell).add(new THREE.Vector3(0, 0.57, 0));
+    state.eye.artistFocus = resultFocus;
+    actor.lookAt?.(resultFocus);
+    if (id === 'mush') actor.activityLook = resultFocus;
     const partner = turn.piece && turn.piece.builder !== id ? nameOf(turn.piece.builder) : null;
     record(state, { type: 'made', action: turn.action, cell: turn.cell, splats: count, form: plan.form, subject: plan.subject, partner,
+      reference: pending.sight?.subjectId,
       decisionId: pending.decisionId, lesson: pending.lesson, pieceId: result.piece.id,
       text: `${turn.action === 'revise' ? 'reshaped' : 'built'} a ${pending.made}${partner ? `, extending ${partner}’s work` : ''}.` }, seconds);
+  }
+
+  function finishDrawing(state, pending, seconds) {
+    const { work, plan } = pending.work;
+    if (!work.drawing.done) {
+      if (museum.workshop.activeDrawSession !== work.drawing) {
+        work.texture.dispose();
+        finishSmallAction(state, seconds);
+      }
+      return;
+    }
+    const { question, recalled } = pending.turn;
+    const { actor, id } = state;
+    const eye = pending.observed;
+    const evaluation = evaluatePaintingFidelity(work.canvas, eye, actor.headBrain.getArtMastery?.() ?? null);
+    const sources = [question?.id, recalled?.id].filter(Boolean);
+    const painting = museum.hangMookPainting({ ...work, artist: id === 'mush' ? "Mush's Workshop" : "Mook's Workshop",
+      styleMeta: { sources, palette: plan.palette.colors, reference: eye.id } });
+    if (!painting) {
+      work.texture.dispose();
+      return finishSmallAction(state, seconds);
+    }
+    state.cortex.noteAction(pending.turn, seconds, eye);
+    museum.workshop.awardPoints(3, 'completed an observed gallery study');
+    state.cortex.learnPainting(pending, eye, painting, evaluation, plan.palette.colors);
+    if (recalled) recalledIds.add(recalled.id);
+    const note = `painted ${eye.subject} from a fresh eye view and hung it with ${work.splatMarks.length} pigment splats${recalled ? `, using a prior study of ${recalled.label}` : ''}.`;
+    connections.push({ actor: id, seconds, sources, artwork: painting.artId, sight: eye.id, text: note });
+    record(state, { type: 'painting', title: work.title, subject: eye.subject, reference: eye.id, artwork: painting.artId,
+      marks: work.splatMarks.length, image: work.thumb, text: note }, seconds);
+    Object.assign(pending, { phase: 'check', deadline: seconds + 1.6, checkAfter: seconds + 0.3, expected: eye.id,
+      quality: evaluation.overallPct / 100, made: `${work.title} · ${work.splatMarks.length} pigment splats`, image: work.thumb });
   }
 
   function advance(state, seconds) {
@@ -1373,24 +1446,27 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
       let decision;
       space.planningObstacles = museum.getObstacles();
       try {
-        const available = prepareActions(space, state, decisionView, state.actor);
-        const memory = readFieldMemory(state);
-        if (meadow) {
-          let candidates = meadowOptions(state, available, seconds);
-          if (flow) candidates = candidates.map((option) => tuneRepeatedChoice(option, state.choices, decisionView.foveaSubject?.id));
-          decision = atelier ? chooseReachable(state, candidates, memory) : rankMeadowChoice(candidates, memory, brainActivity(state, candidates));
-        } else {
-          decision = chooseFieldAction(available, memory);
-        }
+        const available = prepareActions(space, state, decisionView, state.actor)
+          .filter(({ cell }) => !cell || (state.blockedUntil.get(`site:${cell.x}/${cell.y}/${cell.z}`) ?? 0) <= seconds);
+        const context = { retina: decisionView, memory: readFieldMemory(state), seconds, hunger: state.day?.hunger ?? 0,
+          energy: life.getState()[`${state.id}Energy`], imported: importedIds, used: recalledIds, quiet: !flow,
+          lastStudy: connections.findLast(({ actor }) => actor === state.id) };
+        const candidates = meadow ? meadowOptions(state, available, seconds) : available;
+        decision = atelier ? chooseReachable(state, candidates, context) : state.cortex.choose(candidates, context);
       } finally {
         space.planningObstacles = null;
       }
       if (decision.choice) beginAction(state, decision, flow ? elapsed() : seconds);
-      else state.next = seconds + 1.2;
+      else {
+        state.idleSince ??= seconds;
+        state.next = seconds + 1.2;
+      }
       return;
     }
     if (pending.phase !== 'check') {
-      if (!flow && pending.phase === 'travel') handleTravel(state, pending, seconds);
+      if (pending.phase === 'drawing') finishDrawing(state, pending, seconds);
+      else if (!flow && pending.phase === 'travel') handleTravel(state, pending, seconds);
+      else if (!flow && pending.phase === 'observe') observeBeforeWork(state, pending, seconds);
       return;
     }
     if (seconds < pending.checkAfter) return;
@@ -1404,10 +1480,18 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
     const quality = pending.quality ?? (pending.supported && seen ? clamp(0.72 + (frame || 12) / 165, 0.72, 0.98) : gain);
     const result = { id: `${state.id}-${seconds.toFixed(2)}`, action: pending.turn.action, seen, supported: Boolean(pending.supported),
       quality, subjectId: pending.expected, form: pending.form };
-    rememberFieldOutcome(state, result, sightFromFovea(focused ? viewed : pending.before));
+    rememberFieldOutcome(state, result, sightFromFovea(focused ? viewed : pending.observed ?? pending.before));
     if (flow && pending.made) motionRecord(state, 'settled', seconds, { action: result.action, seen,
       freshRetina: current?.capturedAt > (pending.contactCapture ?? 0), supported: result.supported });
-    if (meadow && pending.pieceId && pending.supported && seen) projectWork(state, pending, seconds);
+    if (meadow && pending.pieceId && pending.supported && seen) {
+      projectWork(state, pending, seconds);
+      const lookedBack = state.eye.observeVisibleSubject(pending.expected, pending.contactCapture ?? 0);
+      if (lookedBack && state.cortex.learnSculpture(pending, lookedBack, makeFieldHandle(pending.sculpture))) {
+        connections.push({ actor: state.id, seconds, sources: pending.lesson ? [pending.lesson] : [], artwork: pending.pieceId,
+          sight: pending.sight.subjectId,
+          text: `built a ${pending.form} from a view of ${pending.sight.label}, then looked back at the result.` });
+      }
+    }
     const saw = seen ? `saw it ${frame ? `at ${frame}% of the eye frame` : 'in their own eye view'}` : 'moved on without a clear view';
     if (pending.made || pending.turn.action === 'study') {
       record(state, { type: 'checked', action: result.action, supported: result.supported, seen, quality, frame, image: pending.image, evidence: `courtyard:${result.id}`,
@@ -1416,6 +1500,7 @@ export async function openFieldRehearsal({ museum, curator, mook, mush, vision, 
           : `${saw}${pending.supported ? '; the piece had support' : ''}.` }, seconds);
     }
     state.pending = null;
+    state.eye.artistFocus = null;
     state.next = seconds + (flow ? STUDIO_TEMPO[state.id].next : 1.25);
   }
 

@@ -2,6 +2,7 @@ export const CELL_WIDTH = 1.65;
 export const COURSE_HEIGHT = 0.94;
 const cellId = ({ x, y, z }) => `${x}/${y}/${z}`;
 const neighbors = ({ x, y, z }) => [{ x: x + 1, y, z }, { x: x - 1, y, z }, { x, y, z: z + 1 }, { x, y, z: z - 1 }];
+const noRemovedPieces = new Set();
 
 export class SplatField {
   constructor({ canPlace, pieces = [], capacity = 85, uniqueIds = false }) {
@@ -15,14 +16,14 @@ export class SplatField {
   at(cell) { return this.cells.get(cellId(cell)); }
   byId(id) { return this.pieces.find((piece) => piece.id === id); }
 
-  supported(cell, ignoredId = '') {
+  supported(cell, ignored = noRemovedPieces) {
     if (cell.y === 0) return true;
     const standingOn = (position) => {
       const support = this.at({ ...position, y: position.y - 1 });
-      return support && support.id !== ignoredId;
+      return support && !ignored.has(support.id);
     };
     if (standingOn(cell)) return true;
-    return neighbors(cell).some((other) => this.at(other)?.id !== ignoredId && this.at(other) && standingOn(other));
+    return neighbors(cell).some((other) => this.at(other) && !ignored.has(this.at(other).id) && standingOn(other));
   }
 
   accepts(cell) {
@@ -50,7 +51,30 @@ export class SplatField {
     const piece = this.byId(id);
     if (!piece) return false;
     const above = { ...piece.cell, y: piece.cell.y + 1 };
-    return [...neighbors(piece.cell), above, ...neighbors(above)].every((cell) => !this.at(cell) || this.supported(cell, id));
+    const ignored = new Set([id]);
+    return [...neighbors(piece.cell), above, ...neighbors(above)].every((cell) => !this.at(cell) || this.supported(cell, ignored));
+  }
+
+  storagePlan(id) {
+    const base = this.byId(id);
+    if (!base) return [];
+    const ignored = new Set([id]);
+    const raised = this.pieces.filter(({ cell }) => cell.y > base.cell.y && this.supported(cell)).sort((a, b) => a.cell.y - b.cell.y);
+    let size;
+    do {
+      size = ignored.size;
+      for (const piece of raised) if (!this.supported(piece.cell, ignored)) ignored.add(piece.id);
+    } while (ignored.size > size);
+    return raised.filter((piece) => ignored.has(piece.id)).reverse().map((piece) => piece.id).concat(id);
+  }
+
+  removeGroup(ids) {
+    const ignored = new Set(ids);
+    const pieces = [...ignored].map((id) => this.byId(id)).filter(Boolean);
+    if (pieces.length !== ignored.size || !this.pieces.every(({ id, cell }) =>
+      ignored.has(id) || !this.supported(cell) || this.supported(cell, ignored))) return [];
+    for (const { cell } of pieces) this.cells.delete(cellId(cell));
+    return pieces;
   }
 
   remove(id) {
@@ -80,7 +104,9 @@ const lessons = {
 export function chooseFieldAction(options, experiences = []) {
   const comparison = [...options].sort((a, b) => b.score - a.score)[0];
   const ranked = options.map((option) => {
-    const learnedFrom = experiences.slice(-14).reverse().find((event) => lessons[option.action]?.(event) && event.quality > 0.18);
+    const subject = option.subject?.id ?? option.subjectId;
+    const learnedFrom = experiences.slice(-14).reverse().find((event) => lessons[option.action]?.(event) && event.quality > 0.18
+      && (option.action !== 'paint' || !subject || subject === event.subjectId));
     const bonus = learnedFrom ? learnedFrom.quality * 0.23 : 0;
     return { ...option, score: option.score + bonus, bonus, learnedFrom };
   }).sort((a, b) => b.score - a.score);
@@ -105,9 +131,17 @@ export function planFieldPiece({ actor, action, cell, sight, previous, recentFor
   const score = (form) => scores[form] + (form === motif ? 0.13 : 0)
     - recentForms.filter((oldForm) => oldForm === form).length * 0.11;
   const form = Object.keys(scores).filter((option) => option !== previous?.form).sort((a, b) => score(b) - score(a))[0];
+  const profile = Array.from({ length: 8 }, (_, row) => {
+    const samples = (sight?.grid8x8 ?? []).slice(row * 8, row * 8 + 8);
+    const total = samples.reduce((sum, sample) => sum + (sample?.fg ?? 0), 0);
+    if (total < 0.3) return null;
+    const center = samples.reduce((sum, sample, index) => sum + (index - 3.5) * (sample?.fg ?? 0), 0) / total;
+    return [Math.round(center * 12) / 100, Math.round(total * 8) / 100];
+  });
   return { form, orientation: Math.round(yaw / (Math.PI / 4)) * Math.PI / 4,
     spread: 0.83 + width * 0.28, grain: 0.88 + edges * 0.36,
-    colors: [signature[0], observed || signature[1], signature[2]], subject: sight?.label || 'Open courtyard' };
+    colors: [signature[0], observed || signature[1], signature[2]], subject: sight?.label || 'Open courtyard',
+    ...(profile.some(Boolean) ? { profile } : {}) };
 }
 
 export function makeFieldHandle(piece) {
@@ -142,6 +176,16 @@ export function makeFieldHandle(piece) {
   } else {
     solids = [anchor, volume(2, 0, 0.51, 0, 0.21, 0.37, 0.21), volume(0, 0.06, 0.88, -0.03, 0.26, 0.13, 0.22, accent)];
     limbs = [vein([[0.14, 0.2, 0.1], [0.33, 0.48, 0.12], [0.17, 0.81, -0.02]]), vein([[-0.11, 0.21, 0], [-0.28, 0.57, 0.06], [-0.08, 0.87, 0.05]], trim)];
+  }
+  if (plan.profile) {
+    const bend = ([x, y, z]) => {
+      const row = Math.max(0, Math.min(7, Math.floor((1 - y) * 8)));
+      const [center, mass] = plan.profile[row] ?? [0, 0.25];
+      const blend = Math.max(0, Math.min(1, (y - 0.18) * 2));
+      return [x * (1 + (mass - 0.25) * blend * 0.48) + center * blend, y, z + center * blend * 0.41];
+    };
+    solids = solids.map((part) => ({ ...part, pos: bend(part.pos) }));
+    limbs = limbs.map((limb) => ({ ...limb, points: limb.points.map(bend) }));
   }
   return { id: piece.id, seed: (cell.x * 9277 + cell.z * 71413 + cell.y * 16381 + piece.revision * 97) | 0, solids, limbs };
 }

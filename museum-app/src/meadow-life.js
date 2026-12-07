@@ -4,6 +4,7 @@ export const FOOD = [
   { id: 'toast', label: 'tea and honey toast', cost: 9, energy: 19, comfort: 4, full: 0.49 },
   { id: 'poptart', label: 'a strawberry Pop-Tart', cost: 13, energy: 28, comfort: 7, full: 0.64 },
 ];
+export const BASIC_FOOD = { id: 'bread', label: 'bread and water', cost: 0, energy: 15, comfort: 1, full: 0.46 };
 
 export const distanceXZ = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const clampUnit = (value) => Math.min(1, Math.max(0, value));
@@ -37,7 +38,9 @@ export function rankMeadowChoice(options, experience, activity) {
 export function foodOptions({ here, stand, pantry, points, hunger, energy, memory = [] }) {
   if (!stand) return [];
   const distance = distanceXZ(here, stand);
-  return FOOD.filter((item) => points >= item.cost).map((food) => {
+  const affordable = FOOD.filter((item) => points >= item.cost);
+  if (!affordable.length && hunger >= 0.90) affordable.push(BASIC_FOOD);
+  return affordable.map((food) => {
     const recall = [...memory].reverse().find((event) => event.action === 'eat' && event.subjectId === food.id);
     const nourishment = Math.min(100 - energy, food.energy);
     const value = hunger * food.full * 0.38 + nourishment * 0.005 + (recall?.quality ?? 0) * 0.07;

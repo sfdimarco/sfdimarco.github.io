@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import { rememberInBrowser, sightFromFovea } from './brain-experiences.js';
+import { SplatStudioCortex } from './studio-cortex.js';
 
 const MUSH_BRAIN_STORAGE_KEY = 'mook_museum_v01_mushbrain_v1';
 export const MAX_MUSH_NODES = 28;
@@ -221,6 +222,7 @@ export class MushHeadBrain {
     this.listeners = new Set();
     this.state = this._load();
     this.experiences = rememberInBrowser('mush', this.state.memories);
+    this.studioCortex = new SplatStudioCortex('mush', this);
     this.experiences.save();
     this.nodeActivations = new Float32Array(MAX_MUSH_NODES).fill(0.28);
     this.innerVoiceText = 'Keeping an eye on Mook and shuffling my Queen Bloom deck...';
