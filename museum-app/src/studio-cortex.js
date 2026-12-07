@@ -23,6 +23,17 @@ const pathways = {
   },
 };
 
+function silhouette(observation) {
+  if (observation?.grid8x8?.length !== 64) return null;
+  const blocks = Array(16).fill(0);
+  for (const [index, cell] of observation.grid8x8.entries()) {
+    const row = Math.floor(index / 16);
+    const column = Math.floor((index % 8) / 2);
+    blocks[row * 4 + column] += (cell.fg ?? 0) * 0.25;
+  }
+  return blocks.map((mass) => Math.round(mass * 10) / 10);
+}
+
 export class SplatStudioCortex {
   constructor(actor, brain) {
     this.actor = actor;
@@ -40,28 +51,36 @@ export class SplatStudioCortex {
         Number(imported.has(b.id)) - Number(imported.has(a.id))
         || Number(b.sight.subjectId === subject) - Number(a.sight.subjectId === subject)
         || b.outcome - a.outcome)[0] : null;
-    const lastArt = [...this.recent].reverse().find((entry) => entry.action === 'paint');
+    const novelEnough = (option) => {
+      if (option.action !== 'paint') return true;
+      const lastArt = this.recent.findLast((entry) => entry.action === 'paint' && entry.subject === option.subject?.id);
+      if (!lastArt) return true;
+      const age = seconds - lastArt.seconds;
+      if (age < 45) return false;
+      const next = silhouette(option.subject);
+      if (!lastArt.silhouette || !next) return age >= 120;
+      const change = next.reduce((total, mass, index) => total + Math.abs(mass - lastArt.silhouette[index]), 0) / next.length;
+      return change > 0.35 || age >= 160;
+    };
+    const usable = available.filter(novelEnough);
     const score = (option) => {
       const { action } = option;
       const nodes = this.pathway(action);
       const readings = Object.fromEntries(nodes.map((node) => [node, this.brain.getNodeActivation(node)]));
       const [motor, sensory] = Object.values(readings);
       const activation = clampUnit(motor * 0.64 + sensory * 0.36);
-      const familiar = lastArt && lastArt.subject === option.subject?.id && seconds - lastArt.seconds < 85
-        && (!lastArt.pigment || lastArt.pigment === option.subject?.paletteNames?.[0]);
       const intent = action === 'paint' ? 0.13 + (option.subject?.retinaPct ?? 0) * 0.003 + (question || recalled ? 0.11 : 0)
         : workActions.has(action) ? 0.12 + (ownObservation?.edgeComplexity ?? 0) * 0.16
           : action === 'eat' ? hunger * 0.30 + Math.max(0, hunger - 0.78) * 1.5
             : action === 'rest' ? (100 - energy) * 0.004 : 0;
       const repetition = quiet ? option : tuneRepeatedChoice(option, this.recent, subject);
-      const focusCost = action === 'paint' && familiar ? 0.62 : 0;
       return {
-        ...option, score: repetition.score * 0.72 + intent - focusCost + activation * 0.49,
-        brain: { value: activation, readings }, attentionPenalty: (repetition.attentionPenalty ?? 0) + focusCost,
+        ...option, score: repetition.score * 0.72 + intent + activation * 0.49,
+        brain: { value: activation, readings }, attentionPenalty: repetition.attentionPenalty ?? 0,
         ...(action === 'paint' ? { question, recalled, subjectId: option.subject?.id } : {}),
       };
     };
-    const ranked = chooseFieldAction(available.map(score), memory);
+    const ranked = chooseFieldAction(usable.map(score), memory);
     const withoutBrain = chooseFieldAction(available, memory).choice;
     return { ...ranked, withoutBrain };
   }
@@ -76,7 +95,7 @@ export class SplatStudioCortex {
   }
 
   noteAction(choice, seconds, observation) {
-    this.recent.push({ action: choice.action, subject: choice.subject?.id, seconds, pigment: observation?.paletteNames?.[0] });
+    this.recent.push({ action: choice.action, subject: choice.subject?.id, seconds, silhouette: silhouette(observation) });
     if (this.recent.length > 12) this.recent.shift();
   }
 

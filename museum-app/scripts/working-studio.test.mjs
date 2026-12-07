@@ -76,3 +76,17 @@ test('the brain selects between usable tools and binds the chosen action to its 
   assert.equal(cortex.paintPlan('bell', observation, selection.choice).visualConcept, observation);
   assert.equal(cortex.paintPlan('bell', { ...observation, id: 'table' }, selection.choice), null);
 });
+
+test('a finished study satisfies that view even when the lighting changes slightly', () => {
+  const log = new BrainExperienceLog('mush');
+  const brain = { getNodeActivation: () => 1, experiences: { log } };
+  const cortex = new SplatStudioCortex('mush', brain);
+  const first = { id: 'canopy', subject: 'Canopy', paletteNames: ['gold'], ...reference('left') };
+  const options = [{ action: 'paint', score: 1, subject: first }, { action: 'foundation', score: 0.5 }];
+  cortex.noteAction(options[0], 20, first);
+  const next = { ...first, paletteNames: ['amber'] };
+  const context = { retina: { foveaSubject: next }, memory: [], hunger: 0.25, energy: 80, seconds: 48 };
+  assert.equal(cortex.choose([{ ...options[0], subject: next }, options[1]], context).choice.action, 'foundation');
+  const revised = { ...next, ...reference('right') };
+  assert.equal(cortex.choose([{ ...options[0], subject: revised }, options[1]], { ...context, seconds: 79 }).choice.action, 'paint');
+});
