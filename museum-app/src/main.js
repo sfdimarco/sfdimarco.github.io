@@ -2369,7 +2369,8 @@ let proximityGreetCooldown = 8.0;
 
 function animate() {
   requestAnimationFrame(animate);
-  const dt = Math.min(recordingMode ? 0.18 : 0.05, clock.getDelta());
+  const frameDelta = clock.getDelta();
+  const dt = Math.min(0.05, frameDelta);
   const elapsed = clock.elapsedTime;
 
   const matrixUpdated = matrix.step(dt, curator.getExhibits());
@@ -2409,8 +2410,14 @@ function animate() {
   });
   const drawCursor = museum.workshop?.getDrawCursor?.() || null;
   const frameTime = performance.now();
-  mook.update(dt, elapsed, visitor.getPosition(), moveResolver, mush.group.position, drawCursor, visionSteer, freeField?.motionPose('mook', frameTime));
-  mush.update(dt, elapsed, mook, moveResolver, visionSteer, freeField?.motionPose('mush', frameTime));
+  const movementTime = recordingMode ? Math.min(0.65, frameDelta) : dt;
+  const steps = Math.max(1, Math.ceil(movementTime / 0.05));
+  const mookPose = freeField?.motionPose('mook', frameTime);
+  const mushPose = freeField?.motionPose('mush', frameTime);
+  for (let step = 0; step < steps; step++) {
+    mook.update(movementTime / steps, elapsed, visitor.getPosition(), moveResolver, mush.group.position, drawCursor, visionSteer, mookPose);
+    mush.update(movementTime / steps, elapsed, mook, moveResolver, visionSteer, mushPose);
+  }
   museum.update(dt, elapsed, mook, matrixUpdated, visitor, mush);
   freeField?.update(performance.now());
 
@@ -2428,6 +2435,7 @@ function animate() {
   }
 }
 
+if (recordingMode) museum.renderer.shadowMap.autoUpdate = false;
 animate();
 if (rehearsalMode) openBrainRehearsal({ museum, mook, mush, vision, mushVision, craft, curator });
 if (fieldMode) (continuityMode || LIVING_RELEASE ? archiveReady : Promise.resolve()).then(() =>

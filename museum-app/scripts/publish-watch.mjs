@@ -66,14 +66,16 @@ try {
   await page.goto(`${origin}/museum/?continuity&record`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { name: 'Living museum', exact: true }).waitFor({ timeout: 60_000 });
   const start = previous?.field.seconds ?? 0;
-  const deadline = Date.now() + 160_000;
+  const deadline = Date.now() + 210_000;
   let current;
   while (Date.now() < deadline) {
     const response = await fetch(`${origin}/__rehearsal/field`);
     current = await response.json();
-    if (current?.seconds >= start + 46) {
+    if (current?.seconds >= start + 72) {
       const actors = new Set(current.events.filter(({ type, seconds }) => type === 'choice' && seconds >= start).map(({ actor }) => actor));
-      if (actors.has('mook') && actors.has('mush')) break;
+      const work = current.events.some(({ type, seconds }) =>
+        seconds >= start && ['made', 'painting', 'polished', 'stored'].includes(type));
+      if (work && actors.has('mook') && actors.has('mush')) break;
     }
     await delay(1500);
   }
