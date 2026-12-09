@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save Mook's brains</title>
+<style>
+  body { font: 17px/1.55 system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1.2rem; background: #161616; color: #ececec; }
+  h1 { font-size: 1.6rem; }
+  button { font: inherit; padding: 0.6rem 1.3rem; cursor: pointer; }
+  #status { white-space: pre-line; min-height: 3em; }
+  .note { border-left: 4px solid #888; padding-left: 0.8rem; }
+</style>
+</head>
+<body>
+<h1>Save Mook's brains</h1>
+<p>This page copies everything kept in this browser at this address (every saved key and every database) into one file.
+It only reads. It changes nothing, and it loads none of the museum's code.</p>
+<p><button id="save" type="button">Save his brains to a file</button></p>
+<p id="status" role="status"></p>
+<p class="note"><strong>This file may hold an API key you once typed into the museum. Don't share it.</strong></p>
+<script>
+'use strict';
+// Step zero. Reads every localStorage key and every IndexedDB database on this address into one
+// JSON file, and never writes. Read-only by construction:
+// - localStorage is only read (length, key, getItem);
+// - every IndexedDB transaction is 'readonly';
+// - a database is opened only by a name the browser listed, with no version, so it is never
+//   upgraded; if it vanished after the list was taken, that open is aborted, so nothing is made;
+// - the page's Content-Security-Policy lets it load nothing and send nothing.
+// The file is built from parts, never as one big string: another app on this address (GeoV
+// Studio) keeps video files in a database, more than one string can hold. A database that
+// can't be read goes into the file as { name, version, error }, and the rest still gets out.
+
+const MUSEUM = /^mook_museum_v01_/; // only used to count the museum's own keys on screen
+const LAST_EXPORT_CAP = 50 * 1024 * 1024; // window.__lastExport (for the pane proof) only for files up to 50 MB
+const B64_CHUNK = 3 * 1024 * 1024; // bytes per base64 piece: a multiple of 3, so the pieces join into one base64 text
+
+const statusEl = document.getElementById('status');
+const say = (text) => { statusEl.textContent = text; };
+
+// ---- shared with put-back-brains.html: keep these word for word the same (the gate checks) ----
+
+// Bytes -> base64, a chunk at a time so a big piece can't overflow the call stack.
+function toBase64(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(s);
+}
+
+// An IndexedDB request -> a promise of its result.
+function done(req) {
+  return new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+// 2026-12-09-1712 in this computer's own time.
+function stamp(d) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+}
+
+// Hands a Blob to the browser as a download.
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// The file as a list of parts. Strings are folded into a Blob every few MB, so the browser can
+// keep a big file out of page memory, and no one string ever holds the whole file.
+function makeWriter() {
+  const parts = [];
+  let pending = [];
+  let pendingChars = 0;
+  const fold = () => {
+    if (pending.length) parts.push(new Blob(pending));
+    pending = [];
+    pendingChars = 0;
+  };
+  return {
+    write(s) {
+      pending.push(s);
+      pendingChars += s.length;
+      if (pendingChars >= 4 * 1024 * 1024) fold();
+    },
+    append(other) {
+      fold();
+      parts.push(other.blob());
+    },
+    blob() {
+      fold();
+      return new Blob(parts, { type: 'application/json' });
+    },
+  };
+}
+
+// A value read from IndexedDB -> a value JSON can hold. Dates are tagged here. Blobs and bytes are
+// tagged with a marker where their base64 goes (writeJson writes it a piece at a time).
+// Anything else JSON can't hold (a Map, a Set, NaN, a BigInt...) is counted in odd.count.
+function toJsonValue(v, big, marker, odd) {
+  if (v instanceof Blob) {
+    big.push(v);
+    return { __t: 'blob', type: v.type, b64: marker(big.length - 1) };
+  }
+  if (v instanceof ArrayBuffer || ArrayBuffer.isView(v)) {
+    big.push(v instanceof ArrayBuffer ? new Uint8Array(v) : new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
+    return { __t: 'bytes', b64: marker(big.length - 1) };
+  }
+  if (v instanceof Date) {
+    if (Number.isNaN(v.getTime())) { odd.count += 1; return { __t: 'date', iso: null }; }
+    return { __t: 'date', iso: v.toISOString() };
+  }
+  if (Array.isArray(v)) return v.map((x) => toJsonValue(x, big, marker, odd));
+  if (v !== null && typeof v === 'object') {
+    const proto = Object.getPrototypeOf(v);
+    if (proto !== Object.prototype && proto !== null) odd.count += 1;
+    const out = {};
+    for (const k of Object.keys(v)) out[k] = toJsonValue(v[k], big, marker, odd);
+    return out;
+  }
+  if (typeof v === 'bigint' || (typeof v === 'number' && !Number.isFinite(v))) { odd.count += 1; return null; }
+  return v;
+}
+
+// Writes the base64 of a Blob or byte array into w, `chunk` bytes at a time.
+async function writeBase64(w, bin, chunk) {
+  if (chunk % 3 !== 0) throw new Error('base64 pieces must be a multiple of 3 bytes');
+  const size = bin instanceof Blob ? bin.size : bin.byteLength;
+  for (let at = 0; at < size; at += chunk) {
+    const piece = bin instanceof Blob
+      ? new Uint8Array(await bin.slice(at, at + chunk).arrayBuffer())
+      : bin.subarray(at, at + chunk);
+    w.write(toBase64(piece));
+  }
+}
+
+// Writes v as JSON into w. Each Blob's or byte array's base64 goes in where its marker stood.
+async function writeJson(w, v, odd, chunk = B64_CHUNK) {
+  const big = [];
+  const nonce = Math.random().toString(36).slice(2);
+  const marker = (i) => `\u0001${nonce}:${i}\u0001`;
+  let text = JSON.stringify(toJsonValue(v, big, marker, odd));
+  if (text === undefined) { odd.count += 1; text = 'null'; }
+  const spots = big.map((_, i) => {
+    const m = JSON.stringify(marker(i));
+    return { i, at: text.indexOf(m), len: m.length };
+  }).sort((a, b) => a.at - b.at);
+  let from = 0;
+  for (const s of spots) {
+    if (s.at < from) throw new Error('a blob or byte array went missing from the file');
+    w.write(text.slice(from, s.at));
+    w.write('"');
+    await writeBase64(w, big[s.i], chunk);
+    w.write('"');
+    from = s.at + s.len;
+  }
+  w.write(text.slice(from));
+}
+
+// Writes every store of an open database into w as the file's "stores" list: its shape, then
+// every record ({ key, value }). Read-only.
+async function readStores(db, w, odd) {
+  w.write('[');
+  let first = true;
+  for (const storeName of Array.from(db.objectStoreNames)) {
+    const store = db.transaction(storeName, 'readonly').objectStore(storeName);
+    // The shape is read before any await: a finished transaction can't be asked again.
+    const shape = {
+      name: store.name,
+      keyPath: store.keyPath,
+      autoIncrement: store.autoIncrement,
+      indexes: Array.from(store.indexNames).map((n) => {
+        const ix = store.index(n);
+        return { name: ix.name, keyPath: ix.keyPath, unique: ix.unique, multiEntry: ix.multiEntry };
+      }),
+    };
+    const [keys, values] = await Promise.all([done(store.getAllKeys()), done(store.getAll())]);
+    w.write(`${first ? '' : ','}${JSON.stringify(shape).slice(0, -1)},"records":[`);
+    for (let i = 0; i < keys.length; i += 1) {
+      w.write(i ? ',{"key":' : '{"key":');
+      await writeJson(w, keys[i], odd);
+      w.write(',"value":');
+      await writeJson(w, values[i], odd);
+      w.write('}');
+    }
+    w.write(']}');
+    first = false;
+  }
+  w.write(']');
+}
+
+// The file's head: format, time, address, the saved keys, and the start of the database list.
+function startFile(now, keys) {
+  const w = makeWriter();
+  w.write(`{\n  "format": "mook-museum-export/1",\n  "exportedAt": ${JSON.stringify(now.toISOString())},\n`);
+  w.write(`  "origin": ${JSON.stringify(location.origin)},\n`);
+  w.write(`  "localStorage": ${JSON.stringify(keys, null, 2).split('\n').join('\n  ')},\n`);
+  w.write('  "indexedDB": [');
+  return w;
+}
+
+// The file's tail, after `count` database entries.
+function endFile(w, count) {
+  w.write(count ? '\n  ]\n}\n' : ']\n}\n');
+}
+
+// ---- this page ----
+
+// Reads everything into the file: the saved keys first, so they always get out, then each
+// database on its own.
+async function buildFile(now) {
+  const odd = { count: 0 };
+  const notes = [];
+  const failed = [];
+  const names = [];
+  for (let i = 0; i < localStorage.length; i += 1) names.push(localStorage.key(i));
+  names.sort();
+  const keys = {};
+  for (const k of names) keys[k] = localStorage.getItem(k);
+  const file = startFile(now, keys);
+
+  let count = 0;
+  const nextEntry = () => { file.write(count ? ',\n    ' : '\n    '); count += 1; };
+  if (typeof indexedDB === 'undefined' || typeof indexedDB.databases !== 'function') {
+    notes.push("This browser can't list its databases, so only the saved keys are in the file.");
+  } else {
+    try {
+      const listed = await indexedDB.databases();
+      for (const info of listed) {
+        const part = makeWriter(); // this database's own piece, added only if it reads whole
+        let db = null;
+        try {
+          db = await new Promise((resolve, reject) => {
+            const req = indexedDB.open(info.name);
+            req.onupgradeneeded = () => req.transaction.abort();
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => (req.error && req.error.name === 'AbortError' ? resolve(null) : reject(req.error));
+          });
+          if (!db) {
+            notes.push(`The database "${info.name}" was gone by the time it was read.`);
+            continue;
+          }
+          db.onversionchange = () => db.close(); // never hold up a page that wants to upgrade it
+          part.write(`{"name":${JSON.stringify(db.name)},"version":${db.version},"stores":`);
+          await readStores(db, part, odd);
+          part.write('}');
+          nextEntry();
+          file.append(part);
+        } catch (e) {
+          failed.push(info.name);
+          nextEntry();
+          file.write(JSON.stringify({ name: info.name, version: info.version, error: `${e && e.name}: ${e && e.message}` }));
+        } finally {
+          if (db) db.close();
+        }
+      }
+    } catch (e) {
+      notes.push(`The list of databases couldn't be read (${e && e.name}), so the file holds the saved keys and any database read before that.`);
+    }
+  }
+  endFile(file, count);
+  if (odd.count) notes.push(`${odd.count} value(s) in a database were of a kind this file can't hold exactly.`);
+  return {
+    blob: file.blob(),
+    keyCount: names.length,
+    museumCount: names.filter((k) => MUSEUM.test(k)).length,
+    readCount: count - failed.length,
+    failed,
+    notes,
+  };
+}
+
+document.getElementById('save').addEventListener('click', async () => {
+  say('Reading...');
+  try {
+    const now = new Date();
+    const r = await buildFile(now);
+    const name = `mook-museum-brains-${stamp(now)}.json`;
+    download(r.blob, name);
+    window.__lastExport = r.blob.size <= LAST_EXPORT_CAP ? await r.blob.text() : null;
+    say([
+      `Read ${r.keyCount} saved keys (${r.museumCount} of them the museum's) and ${r.readCount} database(s).`,
+      ...(r.failed.length
+        ? [`Couldn't read ${r.failed.length} database(s): ${r.failed.join(', ')}. Each is in the file with its error instead.`]
+        : []),
+      ...r.notes,
+      `Saved as ${name} in your downloads (${(r.blob.size / 1048576).toFixed(1)} MB).`,
+    ].join('\n'));
+  } catch (e) {
+    say(`Something went wrong: ${e && e.name}: ${e && e.message}\nNothing was changed. No file was saved.`);
+  }
+});
+</script>
+</body>
+</html>
