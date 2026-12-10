@@ -39,16 +39,9 @@ jobs:
       # point of this workflow is to stop the site being stuck.
       - run: npm ci || npm install --no-audit --no-fund
       - run: npm run build
-      - name: Install museum runner
-        run: npm ci --prefix museum-app
-      - name: Build and verify the living museum
-        run: |
-          npm --prefix museum-app run build:pages -- ../dist/museum --living
-          node --test museum-app/scripts/*.test.mjs
-      - name: Install the museum renderer
-        run: npm exec --prefix museum-app -- playwright install --with-deps chromium
-      - name: Advance the shared museum
-        run: node museum-app/scripts/publish-watch.mjs dist/museum
+      # 2026-12-09: the garden (mook-museum-v01, built into public/museum) replaces the
+      # museum-app build at /museum/ (Mook: "Garden replaces it"). museum-app/ stays in git;
+      # nothing builds it, and the keeper (publish-watch) no longer runs.
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

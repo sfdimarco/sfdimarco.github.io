@@ -8,56 +8,12 @@
   <meta property="og:title" content="The Museum · Mook &amp; Mush" />
   <meta property="og:description" content="Walk Mook through the Museum: 3D GEO_SPLAT autonomous curator + every painting drawn live by GeoV." />
   <meta property="og:image" content="https://sfdimarco.github.io/museum/poster.jpg" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <script type="module" crossorigin src="./assets/index-DB-UkTwN.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CBbiejEn.css">
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="module" crossorigin src="./assets/index-esuiebSh.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CTeqZ7s8.css">
 </head>
 <body>
   <div id="canvas-container" aria-label="3D Mook Curated Museum Viewport"></div>
-
-  <aside id="brain-rehearsal" aria-label="Brain rehearsal" hidden>
-    <header><h1>Brain rehearsal</h1><p data-status>Opening rehearsal archive…</p></header>
-    <div class="rehearsal-actions">
-      <button type="button" data-first disabled>Warm encounter</button>
-      <button type="button" data-second disabled>Cool encounter and Mush’s study</button>
-      <button type="button" data-return disabled>Let both choose from memory</button>
-    </div>
-    <a data-ready hidden>Open a fresh visit</a>
-    <div data-summary></div>
-    <div data-decisions aria-live="polite"></div>
-    <div class="rehearsal-eyes" data-eye-gallery></div>
-  </aside>
-
-  <aside id="field-rehearsal" aria-label="Living splat courtyard" hidden>
-    <header>
-      <h1>Living splat courtyard</h1>
-      <p data-field-status></p>
-      <p data-field-totals aria-live="off"></p>
-      <p data-field-life hidden></p>
-      <p data-field-motion hidden></p>
-      <p data-studio-save-hint hidden></p>
-    </header>
-    <div class="rehearsal-actions">
-      <button type="button" data-field-wide>Courtyard view</button>
-      <button type="button" data-field-watch="mook">Follow Mook</button>
-      <button type="button" data-field-watch="mush">Follow Mush</button>
-      <button type="button" data-field-pause>Pause</button>
-      <button type="button" data-field-restore hidden>Restore stored piece</button>
-      <button type="button" data-field-toggle aria-expanded="true" aria-controls="field-details">Hide eyes and log</button>
-    </div>
-    <div id="field-details" data-field-details>
-      <section class="field-log" aria-label="Meadow projects and breaks" data-field-projects hidden>
-        <h2>Projects and breaks</h2>
-        <ol data-field-day></ol>
-      </section>
-      <div class="rehearsal-eyes field-eyes">
-        <figure><img data-field-eye="mook" alt="Live view from Mook’s eyes"><figcaption>Mook’s eyes</figcaption></figure>
-        <figure><img data-field-eye="mush" alt="Live view from Mush’s eyes"><figcaption>Mush’s eyes</figcaption></figure>
-      </div>
-      <section class="field-log" aria-label="Choices changed by experience"><h2>Choices changed by experience</h2><ol data-field-learning></ol></section>
-      <section class="field-log" aria-label="Recent activity"><h2>Recent activity</h2><ol data-field-trace></ol></section>
-    </div>
-  </aside>
 
   <!-- Top HUD Bar (unified sfdimarco.github.io/museum/ archival style) -->
   <header id="hud-top">
@@ -74,7 +30,6 @@
       <button class="hud-btn visitor-action primary" id="btn-explore" aria-expanded="false" aria-controls="gallery-navigation">Explore galleries</button>
       <button class="hud-btn visitor-action" id="btn-talk-to-mook" aria-expanded="false" aria-controls="chat-overlay">Talk to Mook</button>
       <button class="hud-btn visitor-action" id="btn-studio-tools" aria-expanded="false" aria-controls="studio-tools">Studio tools</button>
-      <a class="hud-btn visitor-action" href="./watch/">Watch the shared world</a>
     </div>
 
     <nav class="camera-presets visitor-drawer" id="gallery-navigation" aria-label="Gallery navigation" hidden>
@@ -95,9 +50,9 @@
       <button class="hud-btn accent" id="btn-studio-points" title="Visitors gift Mook Studio Points (+20 pts)">★ 60 PTS</button>
       <button class="hud-btn" id="btn-sculpt-now" title="Sculpt a 3D GEO_SPLAT statue in Mook's Workshop (25 pts)">🗿 SCULPT</button>
       <button class="hud-btn" id="btn-paint-now" title="Paint a Rainbowbrain canvas on Mook's portable easel (15 pts)">🎨 PAINT</button>
-      <button class="hud-btn" id="btn-paint-walls" title="Mook repaints the museum walls (-14⚡)">🖌 WALLS</button>
-      <button class="hud-btn" id="btn-fix-now" title="Mook polishes dusty pedestals &amp; earns points (-6⚡)">🔧 FIX</button>
-      <button class="hud-btn" id="btn-renovate" title="Let Mook edit floors, trim, skylights, benches &amp; plants (-15⚡)">🏛 EDIT</button>
+      <button class="hud-btn" id="btn-paint-walls" title="Mook repaints the museum walls">🖌 WALLS</button>
+      <button class="hud-btn" id="btn-fix-now" title="Mook polishes dusty pedestals &amp; earns points">🔧 FIX</button>
+      <button class="hud-btn" id="btn-renovate" title="Let Mook edit floors, trim, skylights, benches &amp; plants">🏛 EDIT</button>
       <button class="hud-btn" id="btn-expand-room" title="Build a new sunlit museum wing (80 pts)">🏗 WING</button>
       <button class="hud-btn" id="btn-play-halo" title="Open Live Real-Time HALO Arena (Mook vs Mush or Play vs Mook!)">🃏 DUEL</button>
       <button class="hud-btn view-btn" id="btn-first-person" title="V — Toggle Visitor 1st-Person / 3rd-Person View">👁 1ST-P</button>
@@ -190,6 +145,7 @@
         <div id="brain-body-goals" class="brain-body-card"></div>
         <div id="brain-dream-card" class="brain-dream-card"></div>
         <div id="brain-art-mastery" class="brain-art-card"></div>
+        <div id="brain-painter" class="brain-art-card"></div>
         <div class="v1-radar-card">
           <div class="v1-radar-head">
             <span>👁 EYE-CAM → V1 SPLAT BRAIN</span>
@@ -207,7 +163,7 @@
           </div>
         </div>
         <div id="brain-wm-strip" class="brain-wm-strip"></div>
-        <div class="brain-section-label">MOTOR STRIP OUTPUTS (CLICK TO FIRE · + / − HEBBIAN WEIGHTS)</div>
+        <div class="brain-section-label">MOTOR STRIP OUTPUTS (CLICK TO FIRE)</div>
         <div id="brain-motor-grid" class="brain-motor-grid"></div>
         <div class="brain-section-label">HUMAN CORTICAL REGIONS &amp; HIPPOCAMPAL MEMORIES (CLICK TO FIRE)</div>
         <div id="brain-node-list" class="brain-node-list"></div>
@@ -242,6 +198,7 @@
       </div>
     </div>
     <div class="panel-body">
+      <section id="notebook-red-journal" class="red-journal" aria-label="Mook's Red Journal"></section>
       <div id="notebook-skills" class="notebook-skills"></div>
       <div id="notebook-topics" class="notebook-topics"></div>
       <div id="notebook-entries" class="notebook-entries"></div>
@@ -531,6 +488,6 @@
       <button type="submit" id="chat-send">Send</button>
     </form>
   </section>
-
+
 </body>
 </html>
