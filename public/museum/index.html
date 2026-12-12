@@ -9,7 +9,7 @@
   <meta property="og:description" content="Seven artists, a garden and a workshop where stories become games." />
   <meta property="og:image" content="https://sfdimarco.github.io/museum/poster.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="module" crossorigin src="./assets/index-BkFCA9r3.js"></script>
+  <script type="module" crossorigin src="./assets/index-DM01t5n0.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-DDC0-Kmt.css">
 </head>
 <body>
@@ -95,9 +95,10 @@
         <button type="button" data-place="spring" aria-pressed="false">Moon Spring</button>
         <button type="button" data-place="plots" aria-pressed="false">Sun Court</button>
         <button type="button" data-place="press" aria-pressed="false">Halo Factory</button>
+        <button type="button" data-place="stall" aria-pressed="false">✦ &nbsp; Garden Goods &nbsp; · &nbsp; Visit the shop</button>
       </nav>
       <section id="garden-yard" hidden>
-        <div class="town-head"><strong id="yard-status"></strong><button type="button" class="hud-btn" id="read-halo">Read &amp; play</button></div>
+        <div class="town-head"><strong id="yard-status"></strong><button type="button" class="hud-btn" id="read-halo">Read &amp; play</button><button type="button" class="hud-btn" id="browse-shop" hidden>Browse editions</button></div>
         <p id="yard-note"></p>
       </section>
       <section id="garden-houses" hidden>
@@ -597,6 +598,37 @@
       </section>
     </div>
   </dialog>
+  <dialog id="goods" aria-labelledby="goods-name">
+    <header><div><h2 id="goods-name">Garden Goods</h2><span>West Garden &nbsp; / &nbsp; Collection 01</span></div>
+      <button id="goods-close" type="button" aria-label="Back to the stall" autofocus>×</button>
+    </header>
+    <div id="goods-makers" role="group" aria-label="Choose an artist"></div>
+    <div class="goods-spread">
+      <figure><img id="goods-proof" alt=""><figcaption id="goods-caption"></figcaption></figure>
+      <div class="goods-details">
+        <p id="goods-byline"></p>
+        <h3 id="goods-title" aria-live="polite"></h3>
+        <p id="goods-label"></p>
+        <div id="goods-types" role="group" aria-label="Choose a design">
+          <button data-type="0">Wall art</button><button data-type="1">3D relief</button><button data-type="2">Website</button>
+        </div>
+        <div id="goods-options" role="group" aria-label="Choose a format"></div>
+        <p id="goods-description"></p>
+        <div class="goods-order">
+          <a target="_blank" rel="noopener noreferrer" hidden id="goods-link">View in shop ↗</a>
+          <span id="goods-status"></span>
+          <button type="button" id="goods-save"></button>
+        </div>
+        <div class="goods-growth">
+          <h4 id="goods-workshop"></h4><span id="goods-level"></span>
+          <p id="goods-unlock"></p>
+          <button type="button" id="goods-chat"></button>
+        </div>
+      </div>
+    </div>
+    <footer><button id="goods-back">← &nbsp; Visit the stall</button><button id="goods-list">Saved (0)</button></footer>
+    <div id="goods-saved" hidden></div>
+  </dialog>
   <dialog id="garden-library" class="reading-room" aria-labelledby="library-heading">
     <div class="reading-head"><h2 id="library-heading">The town collection</h2><button type="button" data-close aria-label="Close collection">×</button></div>
     <p id="library-status"></p>
@@ -632,6 +664,7 @@
       <button type="button" data-ask="Who can you see?">In sight</button>
       <button type="button" data-ask="Tell me a story from your Halo cards.">Story</button>
       <button type="button" data-ask="Who inspired you?">Inspiration</button>
+      <button type="button" data-ask="What did you make for the shop?">Shop</button>
     </div>
     <div id="chat-image-preview" class="chat-image-preview hidden">
       <img id="chat-image-thumb" alt="Attached image preview" />

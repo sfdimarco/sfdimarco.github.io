@@ -34,7 +34,7 @@ export default function Home() {
         <div className="actions"><a className="button button-yellow" href={GEOV_URL}>Made in GeoV Studio</a><Link className="text-link" to={GEOV_ARTICLE}>What’s GeoV Studio?</Link></div>
       </div>
     </section>
-    <section className="channel-banner wrap" aria-labelledby="museum-title"><h2 id="museum-title">Visit the Live Museum</h2><p>Follow Mook, Mush and five friends through West Garden. Chat with the artists, visit Moon Spring and play the stories they turn into cards at the Halo Factory. The four GeoV galleries are open too.</p><a className="button" href={MUSEUM_URL}>Enter West Garden</a></section>
+    <section className="channel-banner wrap" aria-labelledby="museum-title"><h2 id="museum-title">Visit the Live Museum</h2><p>Follow Mook, Mush and five friends through West Garden. Chat with the artists, visit Moon Spring and play the stories they turn into cards at the Halo Factory. The four GeoV galleries are open too.</p><div className="actions"><a className="button" href={MUSEUM_URL}>Enter West Garden</a><a className="text-link" href={MUSEUM_URL + "#shop"}>Preview Garden Goods →</a></div></section>
     <section className="journal-section wrap" aria-labelledby="journal-title">
       <div className="section-heading"><div><h2 id="journal-title">Inside the show</h2><p>Drawings, episode notes, and how the cartoons get made.</p></div><Link className="text-link" to="/breakdowns">All breakdowns</Link></div>
       <PostList posts={breakdowns.slice(0, 3)} />
