@@ -11,7 +11,7 @@ export default function Nav() {
         <Link className="site-mark" to="/" aria-label="Mook and Mush home"><HaloLettering text="Mook & Mush" cap={21} /></Link>
         <nav aria-label="Main navigation">
           {links.map(({ to, label }) => <NavLink key={to} to={to} end={to === "/"}>{label}</NavLink>)}
-          <a className="nav-studio" href={MUSEUM_URL}>The Museum</a>
+          <a className="nav-studio" href={MUSEUM_URL}>Live Museum</a>
           <a className="nav-studio" href={GEOV_URL}>GeoV Studio</a>
           <NavLink to="/faulty-tolerance">Faulty Tolerance</NavLink>
           <NavLink to="/first-road" className="first-road-nav">First Road <span className="first-road-nav-status">IN DEV</span></NavLink>

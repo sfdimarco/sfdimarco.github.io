@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Museum · Mook &amp; Mush — GEO_SPLAT &amp; GeoV</title>
-  <meta name="description" content="Walk Mook through the Museum on the Council's planet: 3D GEO_SPLAT autonomous curator wing + four live GeoV galleries." />
-  <meta property="og:title" content="The Museum · Mook &amp; Mush" />
-  <meta property="og:description" content="Walk Mook through the Museum: 3D GEO_SPLAT autonomous curator + every painting drawn live by GeoV." />
+  <title>Live Museum · Mook &amp; Mush</title>
+  <meta name="description" content="Meet seven artists in West Garden. Follow them home, talk to them and play the stories they print in the Halo Factory." />
+  <meta property="og:title" content="Live Museum · Mook &amp; Mush" />
+  <meta property="og:description" content="Seven artists, a garden and a workshop where stories become games." />
   <meta property="og:image" content="https://sfdimarco.github.io/museum/poster.jpg" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <script type="module" crossorigin src="./assets/index-BraRJmGi.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CTeqZ7s8.css">
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="module" crossorigin src="./assets/index-BkFCA9r3.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DDC0-Kmt.css">
 </head>
 <body>
   <div id="canvas-container" aria-label="3D Mook Curated Museum Viewport"></div>
@@ -21,14 +21,14 @@
       <a class="back-link" href="/#/" title="Back to Mook &amp; Mush">← MOOK &amp; MUSH</a>
       <span class="state-dot" id="mook-state-dot"></span>
       <div class="brand-text">
-        <span class="brand-title">THE MUSEUM <small>GEO_SPLAT</small></span>
+        <span class="brand-title">LIVE MUSEUM <small>GEO_SPLAT</small></span>
         <span class="brand-status" id="mook-state-label">[0] IDLE / NEUTRAL</span>
       </div>
     </div>
 
     <div class="visitor-actions" aria-label="Museum controls">
       <button class="hud-btn visitor-action primary" id="btn-explore" aria-expanded="false" aria-controls="gallery-navigation">Explore galleries</button>
-      <button class="hud-btn visitor-action" id="btn-talk-to-mook" aria-expanded="false" aria-controls="chat-overlay">Talk to Mook</button>
+      <button class="hud-btn visitor-action" id="btn-talk-to-mook" aria-expanded="false" aria-controls="chat-overlay">Live chat</button>
       <button class="hud-btn visitor-action" id="btn-studio-tools" aria-expanded="false" aria-controls="studio-tools">Studio tools</button>
     </div>
 
@@ -39,6 +39,9 @@
       <button class="hud-btn" data-preset="workshop"><b class="bit b5">🎨</b> WORKSHOP</button>
       <button class="hud-btn" data-preset="halo"><b class="bit b2">🃏</b> HALO</button>
       <button class="hud-btn" data-preset="cabin"><b class="bit b1">🏡</b> CABIN</button>
+      <button class="hud-btn" data-preset="garden">West garden</button>
+      <button class="hud-btn" data-preset="orchard">Orchard Lane</button>
+      <button class="hud-btn" data-preset="garden-gallery">Garden gallery</button>
       <button class="hud-btn" data-preset="gallery-3"><b class="bit b2">0010</b> MATRIX</button>
       <button class="hud-btn" data-preset="episodes"><b class="bit b0">🎬</b> EPISODES</button>
       <button class="hud-btn" data-preset="follow-mook"><b class="bit b1">0001</b> FOLLOW</button>
@@ -77,6 +80,99 @@
   </div>
   <div id="visitor-stick" class="visitor-stick" aria-hidden="true"><span></span></div>
   <div id="room-toast" class="room-toast hidden" aria-live="polite"></div>
+  <section id="garden-life" class="garden-life" aria-label="Garden and town" hidden>
+    <div class="garden-life-top">
+      <strong id="garden-title">West garden</strong>
+      <button class="hud-btn" id="garden-fold" type="button" aria-expanded="true" aria-controls="garden-notes">Fold</button>
+      <button class="hud-btn" id="btn-leave-garden" type="button">Museum tasks</button>
+    </div>
+    <div id="garden-notes">
+    <div id="garden-friends">
+      <nav id="garden-places" aria-label="Around town">
+        <button type="button" data-place="garden" aria-pressed="true">West garden</button>
+        <button type="button" data-place="homes" aria-pressed="false">Homes</button>
+        <button type="button" data-place="museum" aria-pressed="false">Museum</button>
+        <button type="button" data-place="spring" aria-pressed="false">Moon Spring</button>
+        <button type="button" data-place="plots" aria-pressed="false">Sun Court</button>
+        <button type="button" data-place="press" aria-pressed="false">Halo Factory</button>
+      </nav>
+      <section id="garden-yard" hidden>
+        <div class="town-head"><strong id="yard-status"></strong><button type="button" class="hud-btn" id="read-halo">Read &amp; play</button></div>
+        <p id="yard-note"></p>
+      </section>
+      <section id="garden-houses" hidden>
+        <div class="town-head"><strong id="garden-address"></strong><button type="button" id="garden-visit" class="hud-btn">Visit home</button></div>
+        <p id="garden-household"></p>
+      </section>
+      <section id="garden-exhibition" hidden>
+        <div class="town-head">
+          <button type="button" id="garden-prev" class="hud-btn" aria-label="Previous display">‹</button>
+          <strong id="garden-case"></strong>
+          <button type="button" id="garden-next" class="hud-btn" aria-label="Next display">›</button>
+          <button type="button" id="garden-expand" class="hud-btn">Add a bay</button>
+        </div>
+        <div id="garden-works" aria-label="On display"></div>
+        <p id="garden-capacity"></p>
+        <button type="button" id="open-catalogue" class="hud-btn">Browse the collection</button>
+        <details id="garden-archive" hidden>
+          <summary>Past exhibitions</summary>
+          <ol id="garden-archive-list"></ol>
+        </details>
+      </section>
+      <div id="garden-cast" role="group" aria-label="Choose a friend to follow"></div>
+      <div class="garden-line"><strong id="garden-name">Mook</strong><span id="garden-now">Heading outside</span></div>
+      <p id="garden-thought"></p>
+      <p id="garden-pocket"></p>
+      <div class="garden-life-top">
+        <button id="garden-focus" type="button" class="hud-btn">Follow Mook</button>
+        <button id="garden-chat" type="button" class="hud-btn">Chat</button>
+        <button id="garden-inspect" type="button" aria-pressed="false" class="hud-btn">Splat Brain</button>
+        <button id="garden-trail" class="hud-btn" type="button">Trail studies</button>
+      </div>
+      <div id="garden-field" hidden>
+        <canvas width="640" height="206" aria-label="Live drive activity and learned connections to the nine beds"></canvas>
+        <p id="garden-memory"></p>
+        <p id="garden-influence"></p>
+      </div>
+      <p id="garden-story"></p>
+    </div>
+    <div id="garden-studies" hidden>
+    <div class="garden-life-top">
+      <button class="hud-btn" id="garden-return" type="button">Back to all seven</button>
+      <button class="hud-btn" id="btn-garden-day" type="button">Watch a day</button>
+      <button class="hud-btn" id="btn-garden-three-days" type="button">Watch three days</button>
+      <button class="hud-btn" id="btn-garden-drought" type="button">Watch a dry spell</button>
+      <button class="hud-btn" id="btn-garden-watershed" type="button">Watch watershed</button>
+      <button class="hud-btn" id="btn-garden-night" type="button">Watch night garden</button>
+      <button class="hud-btn" id="btn-garden-seasons" type="button">Watch seasons</button>
+      <button class="hud-btn" id="btn-garden-years" type="button">Watch three years</button>
+    </div>
+    <div class="garden-animal"><b>Mook</b><span id="garden-mook">Looking around</span></div>
+    <div class="garden-animal"><b>Mush</b><span id="garden-mush">Looking around</span></div>
+    <div id="garden-last-action" class="garden-last-action"></div>
+    <div id="garden-last-lesson" class="garden-day-status"></div>
+    <div id="garden-waterworks" class="garden-day-status"></div>
+    <div id="garden-project" class="garden-day-status"></div>
+    <div id="garden-watershed" class="garden-day-status" hidden>
+      <div id="garden-water-balance"></div>
+      <table class="garden-compare" aria-label="Soil moisture and no-build control">
+        <thead><tr><th scope="col">Plot moisture</th><th scope="col">Garden</th><th scope="col">No build</th></tr></thead>
+        <tbody id="garden-plot-values"></tbody>
+      </table>
+      <div id="garden-art-practice"></div>
+      <div id="garden-night-status" class="garden-night-status" hidden></div>
+      <div id="garden-night-memory" hidden></div>
+      <div id="garden-season-status" class="garden-season-status" hidden></div>
+      <div id="garden-season-work" hidden></div>
+      <div id="garden-years-status" class="garden-season-status" hidden></div>
+      <div id="garden-years-memory" hidden></div>
+      <button class="hud-btn" id="btn-garden-save-works" type="button" hidden>Save garden works (.geo)</button>
+    </div>
+    <div id="garden-day-status" class="garden-day-status"></div>
+    <a id="garden-day-download" class="hud-btn" download="a-day-in-the-gaussian-garden.webm" hidden>Save recorded day</a>
+    </div>
+    </div>
+  </section>
 
   <!-- Compact Floating Artwork Plaque & Viewer Feedback Card (bottom-right, opposite chat) -->
   <section id="art-feedback-card" class="art-feedback-card hidden" aria-label="Artwork Plaque and Mook Feedback">
@@ -160,6 +256,13 @@
               <canvas id="v1-radar-canvas" width="210" height="72" aria-label="Mook Live V1 Visual Cortex Field"></canvas>
               <div id="mook-fovea-label" class="fovea-readout">FOVEA: SCANNING...</div>
             </div>
+          </div>
+          <div class="v1-vision-grid eye-kernel-row">
+            <figure class="mush-eye-frame">
+              <canvas id="mush-retina" width="128" height="96" aria-label="Mush Live 3D Eye View"></canvas>
+              <figcaption>Mush’s Eye-Cam</figcaption>
+            </figure>
+            <div id="eye-kernel-status" class="fovea-readout">Waiting for Rust Eye-Cam readings</div>
           </div>
         </div>
         <div id="brain-wm-strip" class="brain-wm-strip"></div>
@@ -382,6 +485,11 @@
           <span>Model</span>
           <input type="text" id="llm-model" placeholder="llama3.2 / gemini-2.5-flash / gpt-4o-mini" />
         </label>
+        <label class="field-group">
+          <span>Eye-Cam event endpoint for this tab</span>
+          <input type="url" id="eye-bridge-endpoint" placeholder="http://localhost:8080/eye-events" autocomplete="off" />
+        </label>
+        <p class="field-hint">Shares changed region IDs and scores when you connect an endpoint. Both eyes learn locally with this field empty.</p>
         <button class="hud-btn accent" id="btn-save-settings" type="button">Save Settings</button>
         <span id="settings-status" class="settings-status"></span>
       </section>
@@ -458,8 +566,56 @@
     </div>
   </div>
 
+  <dialog id="halo-reader" class="reading-room" aria-labelledby="halo-heading">
+    <div class="reading-head">
+      <h2 id="halo-heading">Halo Factory</h2>
+      <button type="button" data-close aria-label="Close story book">×</button>
+    </div>
+    <div class="reading-desk">
+      <figure>
+        <canvas id="halo-print" role="img" width="720" height="1280"></canvas>
+        <figcaption id="halo-caption"></figcaption>
+      </figure>
+      <section class="loom">
+        <div class="turn-pages">
+          <button id="story-older" type="button" aria-label="Older story">‹</button>
+          <span id="story-position"></span>
+          <button id="story-newer" type="button" aria-label="Newer story">›</button>
+        </div>
+        <h3 id="game-name">Light the way</h3>
+        <p>Hop from the spark to the ring. Touch each light once. Use the arrows or tap a neighbouring light.</p>
+        <div id="story-grid" role="group" aria-label="Four by four game board"></div>
+        <div id="story-keys" role="group" aria-label="Hop direction"></div>
+        <output id="story-result" role="status"></output>
+        <div class="game-buttons">
+          <button id="story-undo" type="button">Undo</button>
+          <button id="story-retry" type="button">Restart</button>
+          <button id="story-run" type="button">Run code</button>
+        </div>
+        <code id="story-code" aria-live="off"></code>
+        <button id="story-save" type="button">Save card as PNG</button>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="garden-library" class="reading-room" aria-labelledby="library-heading">
+    <div class="reading-head"><h2 id="library-heading">The town collection</h2><button type="button" data-close aria-label="Close collection">×</button></div>
+    <p id="library-status"></p>
+    <ol id="library-works"></ol>
+    <div class="turn-pages">
+      <button type="button" id="works-newer">Newer</button>
+      <span id="works-page"></span>
+      <button type="button" id="works-older">Older</button>
+    </div>
+  </dialog>
+
   <!-- Compact Collapsible Bottom-Left Chat Dock + Broca's Area Monologue + Image Vision Upload -->
-  <section id="chat-overlay" aria-label="Chat with Mook" class="hidden">
+  <section id="chat-overlay" aria-label="Live chat with residents" class="hidden">
+    <div class="chat-address">
+      <label for="chat-resident">Talk to</label>
+      <select id="chat-resident"><option value="0">Mook</option></select>
+      <span id="chat-where"></span>
+      <button id="chat-close" type="button" class="hud-btn" aria-label="Close chat">×</button>
+    </div>
     <div id="inner-voice-bar" class="inner-voice-bar" aria-live="polite">
       <div class="inner-voice-meta">
         <span class="inner-voice-dot" id="inner-voice-dot"></span>
@@ -470,7 +626,13 @@
       </div>
       <div class="inner-voice-text" id="inner-voice-text">Quietly observing the sunlit gallery...</div>
     </div>
-    <div id="chat-log" class="chat-log"></div>
+    <div id="chat-log" class="chat-log" role="log" aria-live="polite"></div>
+    <div class="chat-topics">
+      <button type="button" data-ask="What are you thinking about?">Thoughts</button>
+      <button type="button" data-ask="Who can you see?">In sight</button>
+      <button type="button" data-ask="Tell me a story from your Halo cards.">Story</button>
+      <button type="button" data-ask="Who inspired you?">Inspiration</button>
+    </div>
     <div id="chat-image-preview" class="chat-image-preview hidden">
       <img id="chat-image-thumb" alt="Attached image preview" />
       <span id="chat-image-name" class="chat-image-name">image.png</span>
@@ -488,6 +650,6 @@
       <button type="submit" id="chat-send">Send</button>
     </form>
   </section>
-
+
 </body>
 </html>
