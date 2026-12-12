@@ -9,7 +9,7 @@
   <meta property="og:description" content="Seven artists, a garden and a workshop where stories become games." />
   <meta property="og:image" content="https://sfdimarco.github.io/museum/poster.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="module" crossorigin src="./assets/index-DM01t5n0.js"></script>
+  <script type="module" crossorigin src="./assets/index-B0tnBgdn.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-DDC0-Kmt.css">
 </head>
 <body>
@@ -95,11 +95,14 @@
         <button type="button" data-place="spring" aria-pressed="false">Moon Spring</button>
         <button type="button" data-place="plots" aria-pressed="false">Sun Court</button>
         <button type="button" data-place="press" aria-pressed="false">Halo Factory</button>
-        <button type="button" data-place="stall" aria-pressed="false">✦ &nbsp; Garden Goods &nbsp; · &nbsp; Visit the shop</button>
+        <button type="button" data-place="stall" aria-pressed="false">Garden Goods</button>
+        <button type="button" data-place="bandstand" aria-pressed="false">Bandstand</button>
+        <button type="button" id="garden-years-book" aria-haspopup="dialog">Yearbook</button>
       </nav>
       <section id="garden-yard" hidden>
         <div class="town-head"><strong id="yard-status"></strong><button type="button" class="hud-btn" id="read-halo">Read &amp; play</button><button type="button" class="hud-btn" id="browse-shop" hidden>Browse editions</button></div>
         <p id="yard-note"></p>
+        <button type="button" id="garden-hear" class="hud-btn" aria-pressed="false" hidden>Sound off</button>
       </section>
       <section id="garden-houses" hidden>
         <div class="town-head"><strong id="garden-address"></strong><button type="button" id="garden-visit" class="hud-btn">Visit home</button></div>
@@ -598,6 +601,15 @@
       </section>
     </div>
   </dialog>
+  <dialog id="garden-almanac" class="reading-room" aria-labelledby="almanac-title">
+    <div class="reading-head"><h2 id="almanac-title">The West Garden yearbook</h2><button id="almanac-close" type="button" aria-label="Close yearbook">×</button></div>
+    <div class="reading-head">
+      <button id="almanac-prev" aria-label="Previous year">‹</button><strong id="almanac-date"></strong><button id="almanac-next" aria-label="Next year">›</button>
+    </div>
+    <div id="almanac-figures"></div>
+    <ol id="almanac-notes"></ol>
+    <div class="almanac-watch"><button id="almanac-play"></button><p>Watch all seven together at up to 3× speed. Six garden days make a year. Their work stays in this town.</p></div>
+  </dialog>
   <dialog id="goods" aria-labelledby="goods-name">
     <header><div><h2 id="goods-name">Garden Goods</h2><span>West Garden &nbsp; / &nbsp; Collection 01</span></div>
       <button id="goods-close" type="button" aria-label="Back to the stall" autofocus>×</button>
@@ -665,6 +677,7 @@
       <button type="button" data-ask="Tell me a story from your Halo cards.">Story</button>
       <button type="button" data-ask="Who inspired you?">Inspiration</button>
       <button type="button" data-ask="What did you make for the shop?">Shop</button>
+      <button type="button" data-ask="What did you build at the bandstand?">Bandstand</button>
     </div>
     <div id="chat-image-preview" class="chat-image-preview hidden">
       <img id="chat-image-thumb" alt="Attached image preview" />
