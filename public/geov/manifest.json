@@ -2,7 +2,7 @@
   "name": "GeoV Studio",
   "short_name": "GeoV",
   "description": "Make movies — layers, flipbooks, code clips",
-  "start_url": "./",
+  "start_url": "studio.html",
   "display": "standalone",
   "orientation": "landscape",
   "background_color": "#0d0d1a",

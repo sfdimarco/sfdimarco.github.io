@@ -349,11 +349,11 @@ export const breakdowns = [
   },
   {
     slug: "what-is-geov-studio", title: "What’s GeoV Studio?", publishedAt: "2026-10-10", category: "Tools",
-    summary: "The browser animation studio every episode is built in, assembled in and exported from. It started as a tool for kids at summer camp.",
+    summary: "The browser animation studio most of the show is made in. It started as a tool for kids at summer camp.",
     image: "/images/show/geov-studio.jpg", imageAlt: "GeoV Studio with a new movie open: the studio buttons and clip library, the preview, and the timeline",
-    links: [{ href: "/geov/", label: "Open GeoV Studio" }],
+    links: [{ href: "/GeoV-Studio/", label: "Open GeoV Studio" }],
     body: [
-      "GeoV Studio is a video editor and animation studio that runs in a web browser. There is nothing to install and no server behind it. Mook built it for the kids in his summer film program, who make their movies on iPads and Chromebooks. Today it is also the studio where every Mook and Mush episode is put together.",
+      "GeoV Studio is a video editor and animation studio that runs in a web browser. There is nothing to install and no server behind it. Mook built it for the kids in his summer film program, who make their movies on iPads and Chromebooks. Today it is also the studio where most of Mook and Mush is made.",
       { h: "Everything is a clip" },
       "The idea at the centre of GeoV is simple: everything is a clip. A video is a clip. A sound is a clip. A drawing you made frame by frame is a clip. A piece of code that draws pictures is a clip too. They all sit on one timeline, where sideways means when and stacked means at the same time.",
       { list: [

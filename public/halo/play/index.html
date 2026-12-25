@@ -11560,8 +11560,7 @@ function startScreen() {
   CROWD (Population ring) &middot; fill all nine squares with units and crowd structures (Burgage).<br>
   RELIGION (Religion ring) &middot; CONVERT enemy units onto your grid (Road to Damascus) and hold ${PICKS.relConv} of them.<br>
   TREATY (Politics ring) &middot; send envoys: a treaty is a PEACE PACT, that rival cannot attack your cards. Hold ${PICKS.polWin} at once (1 one on one).<br>
-  Team-mates can help each other: ALLY units go on a team-mate's grid, Vittles sends ECON, Testudo shields their rings. Those are pack cards: the show decks hold few or none, so bring them in your own Draft Night deck. Hover any card, ring or tracker row to read it.</p>
-  <p class="small">Rings feed you (your pick, 11-22). Earlier today: a planet can lose only 2 rings before its next turn &middot; whoever does not move first starts with a little ECON &middot; a conversion can be answered &middot; Finley, Rose and Mush are stronger &middot; Cannon Barrage costs 2.</p></div>`;
+  Team-mates can help each other: ALLY units go on a team-mate's grid, Vittles sends ECON, Testudo shields their rings. Those are pack cards: the show decks hold few or none, so bring them in your own Draft Night deck. Hover any card, ring or tracker row to read it.</p></div>`;
 }
 function newGame() {
   const cfg = Object.assign({}, PICKS, PICKS.MODES[mode()], opt.wins ? {} : { techWin: 0, relWin: 0, econWin: 0 }); delete cfg.MODES;   // 🗣 11-25 (Mook): "Fewer" keeps conversion, harvest, crowd and treaty on (all off: 18 of 40 seven-planet bot games ran to the turn limit); the label says so

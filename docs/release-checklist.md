@@ -10,5 +10,5 @@ Part of every episode's release. Do it the day the episode goes up on YouTube.
 - [ ] **Unreleased episodes:** no breakdown, picture or plot for an episode that is not public yet.
 - [ ] **No private paths:** nothing from the production folders' paths, reports' file names, or session links goes on the site.
 - [ ] **Negative phrasing:** read the new copy once for negative phrasing and send it to Mook to approve before it goes live.
-- [ ] **Links:** the GeoV Studio tab and the "Made in GeoV Studio" button still open `/geov/`.
+- [ ] **Links:** the GeoV Studio tab and the "Made in GeoV Studio" button open `/geov/` (what GeoV is); "Open GeoV Studio" buttons open `/GeoV-Studio/` (the studio itself).
 - [ ] **Build and check:** `npm run build`, open `/`, `/#/episodes`, `/#/breakdowns` and the new breakdown, at desktop and phone width.

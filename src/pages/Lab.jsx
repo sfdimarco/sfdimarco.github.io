@@ -296,7 +296,7 @@ const TOOLS = [
     desc: "A character-animation studio and nonlinear video editor in a single self-contained HTML file - rig a character, pose it, key it, cut the scene, score it, export the film. Built to run on a classroom iPad fleet, and used by campers to finish real shorts. This is the engine GEO RUNTIME is measured against.",
     tags: ["Animation", "WebGL", "Video Editor", "Classroom Tested", "Single File"],
     type: "external",
-    href: "/geov/",
+    href: "/GeoV-Studio/",
   },  {
     id: "robot-dog",
     title: "ROBOT DOG AI",
