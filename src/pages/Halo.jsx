@@ -9,6 +9,7 @@ import {
   nextIsCounter, breakerFor, resetBinder,
 } from "../lib/haloBinder.js";
 import { useHaloArt, mountCard, loadHaloArt } from "../lib/haloArt.js";
+import { EMAIL } from "../content/show";
 import "./Halo.css";
 
 // The game itself is one self-contained file: public/halo/play/index.html.
@@ -121,7 +122,7 @@ function Learn({ binder, setBinder }) {
               : <a className="halo-button" href="#mush" onClick={(e) => { e.preventDefault(); document.getElementById("mush")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}>Learn with Mush</a>}
             <a href={playRoot}>or play a show deck now</a>
           </div>
-          <p className="halo-note">Runs in this browser, nothing to install. Balanced by bots so far, not by people: tell me what feels off.</p>
+          <p className="halo-note">Runs in this browser, nothing to install. Balanced by bots so far, not by people: <a href={`mailto:${EMAIL}?subject=HALO%20playtest`}>tell me what feels off</a>.</p>
           <HaloPath binder={binder} />
         </div>
         <figure className="halo-plate">

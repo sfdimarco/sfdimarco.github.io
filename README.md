@@ -1,8 +1,10 @@
 # Mook and Mush website
 
-The show’s home at https://sfdimarco.github.io/: Home, Episodes, Breakdowns, and About. Built with the existing React + Vite + HashRouter stack.
+The show’s home at https://sfdimarco.github.io/: Home, Episodes, HALO, Breakdowns and About, with Faulty Tolerance and First Road linked from Home and the footer. Built with the existing React + Vite + HashRouter stack.
 
-YouTube: [@MookandMush](https://www.youtube.com/@MookandMush). The shared channel URL lives in `src/content/show.js`.
+YouTube: [@MookandMush](https://www.youtube.com/@MookandMush). The shared links (channel, email, GitHub, LinkedIn, GeoV) live in `src/content/show.js`.
+
+GeoV has two addresses: `/geov/` is the page that says what it is (`public/geov/`), and `/GeoV-Studio/` is the studio itself, from its own repo.
 
 ## Work locally
 
@@ -27,10 +29,14 @@ Edit `src/content/breakdowns.js`. Add a record at the top with `slug`, `title`, 
 
 Articles appear in the archive, its search, and the recent posts on Home. Routes use `/#/breakdowns/your-slug`, so GitHub Pages can load shared links directly.
 
+## Change what Home leads with
+
+Edit `src/content/work.js`. `WORKING_ON` holds the three picture cards under the hero. Add films or other work to `MORE_WORK` and a second row appears.
+
 ## Visual sources
 
 The flat five-colour palette and original artwork come from the show bible. `src/lib/haloHand.js` preserves the custom `mm_uncial7.js` glyph paths with only their required deterministic helpers from `mm_core.js`. `HaloLettering.jsx` keeps equivalent HTML text, provides a text fallback, and freezes the boil for reduced motion. There are no external font dependencies.
 
-Source references for the initial article drafts and artwork are recorded in [docs/content-sources.md](docs/content-sources.md). Review these drafts with Sean before publishing.
+Source references for the initial article drafts and artwork are recorded in [docs/content-sources.md](docs/content-sources.md).
 
 Legacy portfolio pages and standalone tools remain in Git history/source, but the new application’s navigation and routes centre on the show. The old `/work` and `/lab` hash routes redirect to Home.

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Nav from "./components/Nav";
+import SiteFooter from "./components/SiteFooter";
 import Home from "./pages/Home";
 import Episodes from "./pages/Episodes";
 import Breakdowns from "./pages/Breakdowns";
@@ -9,7 +10,6 @@ import About from "./pages/About";
 import FaultyTolerance from "./pages/FaultyTolerance";
 import FirstRoad from "./pages/FirstRoad";
 import Halo from "./pages/Halo";
-import { CHANNEL_URL } from "./content/show";
 
 function Site() {
   const { pathname } = useLocation();
@@ -44,10 +44,7 @@ function Site() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      {!pathname.startsWith("/faulty-tolerance") && pathname !== "/first-road" && <footer className="site-footer wrap">
-        <p>A cartoon by Sean “Mook” DiMarco, made with Claude in GeoV Studio.</p>
-        <div><a href={CHANNEL_URL} target="_blank" rel="noreferrer">YouTube</a><a href="https://github.com/sfdimarco" target="_blank" rel="noreferrer">GitHub</a></div>
-      </footer>}
+      {!pathname.startsWith("/faulty-tolerance") && pathname !== "/first-road" && <SiteFooter />}
     </>
   );
 }

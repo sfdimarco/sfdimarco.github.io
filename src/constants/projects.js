@@ -187,16 +187,6 @@ export const PROJECTS = [
   },
 
   {
-    id: "mylesclicker", cat: "STUDENT WORK",
-    title: "Myles Clicker",
-    tagline: "An incremental clicker — made because a student asked nicely",
-    accent: SYN["0"],
-    desc: "A student named Myles asked if we could just make a clicking game. So we did. Simple incremental mechanics, satisfying feedback, and a quiet lesson in how exponential growth works. Sometimes the best projects start with a simple question.",
-    tags: ["Clicker", "Incremental", "Student Request", "Classroom Build", "Math"],
-    cta: "Play Now", ctaHref: "mylesclicker.html",
-  },
-
-  {
     id: "watergunpractice", cat: "STUDENT WORK",
     title: "Water Gun Target Practice",
     tagline: "Shooting gallery with an upgrade shop — students helped design the economy",

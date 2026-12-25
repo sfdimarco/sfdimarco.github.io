@@ -1,9 +1,10 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
 import "./FirstRoad.css";
 
 const playRoot = `${import.meta.env.BASE_URL}first-road/play/`;
 
-function HarborIllustration() {
+export function HarborIllustration() {
   return (
     <svg className="first-road-art" viewBox="0 0 620 448" aria-hidden="true" focusable="false">
       <defs>
@@ -71,6 +72,7 @@ export default function FirstRoad() {
             <div><h3>The waterworks</h3><p>Work alongside your familiar and follow a missing shift note from the orchard to the Rain Engine Junction.</p></div>
             <div><h3>The Upper Steps</h3><p>Move a windbreak at the station’s little boat trough so both toy boats make it to the dock.</p></div>
           </div>
+          <p><Link className="first-road-secondary" to="/">Back to Mook and Mush</Link></p>
         </section>
       </div>
     </article>

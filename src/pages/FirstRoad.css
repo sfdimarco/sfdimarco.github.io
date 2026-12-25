@@ -1,5 +1,3 @@
-.nav-inner nav .first-road-nav { display:inline-flex; gap:.45em; align-items:center; white-space:nowrap; }
-.first-road-nav-status { border:1px solid currentColor; border-radius:3px; padding:.14rem .33rem; font-size:.8125rem; line-height:1.15; letter-spacing:.025em; }
 .first-road { background:#e9e3cd; color:#253a35; padding-block:clamp(2rem,5vw,4.75rem); min-height:70vh; }
 .first-road-hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.04fr); align-items:center; gap:clamp(1.5rem,5vw,4.5rem); }
 .first-road-kicker { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem .8rem; font-size:.9375rem; letter-spacing:.04em; }
