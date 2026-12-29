@@ -18,6 +18,7 @@ export default function About() {
     <section className="about-show" aria-labelledby="makes-title"><h2 id="makes-title">What Mook makes</h2><ul className="make-list">
       <li><a href={GEOV_URL}>GeoV Studio</a><span>An animation studio that runs in your browser.</span></li>
       <li><Link to="/episodes">Mook and Mush</Link><span>The cartoon. {episodeCount} episodes on YouTube.</span></li>
+      <li><Link to="/films">Films</Link><span>A ten-episode season and short films, free to watch.</span></li>
       <li><Link to="/halo">HALO</Link><span>The card game from the show, in playtest.</span></li>
       <li><a href={GEO_RUNTIME_URL}>geo-runtime</a><span>A small animation engine in Rust and WebAssembly.</span></li>
     </ul></section>
