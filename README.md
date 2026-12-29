@@ -39,7 +39,9 @@ Articles appear in the archive, its search, and the recent posts on Home. Routes
 
 ## Change what Home leads with
 
-Home has a section for each kind of work: the latest cartoon, films, GeoV Studio, paintings, breakdowns, and games. Edit `src/content/work.js`: `FILM_LEAD` is the big moving picture, `PAINTINGS` the wall, `GAMES` the cards, and `HOME_BREAKDOWNS` which posts show. The latest cartoon and the row of films fill themselves in.
+Home is a stack of wide bands, one for each kind of work, and somebody from the show lives on most of them. Edit `src/content/work.js`: `FILM_LEAD` is the big moving picture, `PAINTINGS` the paintings that turn into each other, and `HOME_BREAKDOWNS` which posts show (each with an optional picture). The latest cartoon and the row of films fill themselves in.
+
+The characters are the show's own GeoV rigs in `public/mush/cast.js`, drawn live. `src/components/MushYard.jsx` is Mush, `src/lib/actors.js` decides what Puff, Finley, Leo and Mook do, and `src/components/Actor.jsx` is the stage under them: it stops off screen, stays at 30 frames a second or less, and holds one still pose when the visitor asks for reduced motion. `JumpTitle.jsx`, `RubPainting.jsx` and `HaloTable.jsx` are the title, the paintings and the cards.
 
 A moving picture is a silent loop: `public/clips/<name>.mp4` (960 × 540, H.264, no sound, under about 2 MB) with its first picture beside it as `<name>.jpg`. It plays while it is on screen and has its own pause button.
 

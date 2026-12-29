@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { c7UText, c7UWidth } from "../lib/haloHand";
 
 // The visible Canvas is decorative; the original string stays in HTML.
-export default function HaloLettering({ text, cap = 64, animate = false, className = "" }) {
+export default function HaloLettering({ text, cap = 64, animate = false, color = "#211e24", className = "" }) {
   const ref = useRef(null);
   const [ready, setReady] = useState(false);
   const width = c7UWidth(text, 100) + 24;
@@ -18,7 +18,7 @@ export default function HaloLettering({ text, cap = 64, animate = false, classNa
       canvas.width = Math.ceil(width * scale);
       canvas.height = Math.ceil(height * scale);
       ctx.scale(scale, scale);
-      c7UText(ctx, text, 12, 116, 100, { col: "#211e24", seed: 17, t: time, whim: 0.9 });
+      c7UText(ctx, text, 12, 116, 100, { col: color, seed: 17, t: time, whim: 0.9 });
       setReady(true);
     };
     const tick = (ms) => {
@@ -33,7 +33,7 @@ export default function HaloLettering({ text, cap = 64, animate = false, classNa
     update();
     motion.addEventListener("change", update);
     return () => { cancelAnimationFrame(frame); motion.removeEventListener("change", update); };
-  }, [text, width, animate]);
+  }, [text, width, animate, color]);
   return (
     <span className={`halo-lettering ${className}`} style={{ width: width * cap / 100 }} data-ready={ready}>
       <span className="halo-fallback">{text}</span>
