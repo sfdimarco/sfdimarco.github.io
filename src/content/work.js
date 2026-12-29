@@ -26,4 +26,4 @@ export const GAMES = [
 ];
 
 // The breakdowns on Home, by slug, in this order.
-export const HOME_BREAKDOWNS = ["get-ready-with-me", "the-bowl", "how-an-episode-gets-made"];
+export const HOME_BREAKDOWNS = ["room-for-everyone", "nothing-comes-after-nine", "long-division", "kindling"];

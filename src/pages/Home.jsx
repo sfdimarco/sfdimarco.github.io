@@ -51,7 +51,7 @@ export default function Home() {
       <ul className="painting-wall">{PAINTINGS.map(painting => <li key={painting.src}><img src={painting.src} alt={painting.alt} width="720" height="900" loading="lazy" /></li>)}</ul>
     </section>
     <section className="home-section wrap" aria-labelledby="journal-title">
-      <div className="section-heading"><div><h2 id="journal-title">Breakdowns</h2><p>How the cartoons get made.</p></div><Link className="text-link" to="/breakdowns">All breakdowns</Link></div>
+      <div className="section-heading"><div><h2 id="journal-title">Breakdowns</h2><p>How a drawing becomes a shot.</p></div><Link className="text-link" to="/breakdowns">All breakdowns</Link></div>
       <PostList posts={HOME_BREAKDOWNS.map(slug => breakdowns.find(post => post.slug === slug)).filter(Boolean)} />
     </section>
     <section aria-labelledby="games-title">

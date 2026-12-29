@@ -1,16 +1,116 @@
 // The breakdowns: how the show is actually made, for animators and creative technologists.
 // Every fact here comes from the production record (the show bible, the episode reports and
 // the measurements made at the time). Newest first. A body block is a paragraph (a string),
-// { h } a sub-heading, { list } a bulleted list, or { img, alt } a picture.
+// { h } a sub-heading, { list } a bulleted list, { img, alt } a picture, { clip, alt } a silent loop,
+// { pair: [{ src, label }, …] } two pictures side by side, { script, see } a line of script,
+// { facts } the numbers, or { credits } who did what. `clip` on the post itself leads with a loop.
 // ✅ RELEASE STEP: when an episode goes up on YouTube, add it to episodes.js AND add its
 // breakdown here, at the top, with episodeId set. See docs/release-checklist.md.
 
 export const breakdowns = [
   {
+    slug: "room-for-everyone", title: "Room for Everyone: a ship with Mook’s face on it", publishedAt: "2026-12-29", category: "Episode breakdown", episodeId: "room-for-everyone",
+    summary: "How a ship went from Mook’s paintings to the sky, and what happened to the thumbs.",
+    image: "/images/breakdowns/ship-ready.jpg", imageAlt: "First flight, over the roofs of Mowersville", clip: "room-for-everyone",
+    body: [
+      { h: "A ship split like his face" },
+      "Mook’s ship comes from three of his 2021 paintings. The first model had a blue hull. Then he had a better idea: “Mook’s ship should be split like his face, that’s even better.”",
+      { pair: [{ src: "/images/breakdowns/ship-first.jpg", label: "First: a blue hull" }, { src: "/images/breakdowns/ship-locked.jpg", label: "Locked: split down the middle" }] },
+      { pair: [{ src: "/images/breakdowns/mook-front.jpg", label: "Mook’s own drawing of Mook" }, { src: "/images/breakdowns/ship-front.jpg", label: "The ship, from the front" }] },
+      "In the episode, he draws the nose of it himself before he builds it.",
+      { img: "/images/breakdowns/ship-sketch.jpg", alt: "The sketch, in the episode" },
+      { img: "/images/breakdowns/ship-ready.jpg", alt: "The finished ship in the hangar" },
+      { h: "The thumbs" },
+      "The TV show inside the episode, HallowMint Madness, was the first scene finished. Mook watched it and had one note: the thumbs were on the wrong side. The fix went into the hands themselves, so every shot with those characters came out right.",
+      { pair: [{ src: "/images/breakdowns/thumbs-1.jpg", label: "Before: thumb outside" }, { src: "/images/breakdowns/thumbs-2.jpg", label: "After: thumb inside" }] },
+      { h: "Three tries at the look" },
+      "This episode was started in the splat-drawn world from the December 4 update, then tried in Unreal Engine. The finished one is GeoV’s ink line. The sound was locked in November, and it stayed the same through all three.",
+      { h: "As made" },
+      { facts: [["15:25", "minutes"], ["19", "scenes"], ["157", "lines of dialogue"], ["12", "drawings a second"]] },
+      { img: "/images/show/sheet-room-for-everyone.jpg", alt: "Forty frames from across the episode" },
+      { credits: [["Mook", "The characters, the ship, the world, and the notes."], ["Claude", "The animation, made in GeoV Studio."]] },
+    ]
+  },
+  {
+    slug: "nothing-comes-after-nine", title: "Nothing Comes After Nine: paintings that became gods", publishedAt: "2026-12-29", category: "Film breakdown", film: "Nothing Comes After Nine",
+    summary: "Mook’s paintings on one side. What they turned into on the other.",
+    image: "/images/breakdowns/nine-title.jpg", imageAlt: "A 1 and a 0, side by side: together they make ten", clip: "nine-ten",
+    body: [
+      { h: "From the wall to the film" },
+      "The cast and the places started as Mook’s paintings and drawings. Shapes, colours and brush marks carried over. Everything was drawn again for the film.",
+      { pair: [{ src: "/images/breakdowns/nine-frog-a.jpg", label: "Mook’s frog" }, { src: "/images/breakdowns/nine-frog-b.jpg", label: "Two, who never agrees with itself" }] },
+      { pair: [{ src: "/images/breakdowns/nine-spirals-a.jpg", label: "Mook’s spiral sky" }, { src: "/images/breakdowns/nine-spirals-b.jpg", label: "The sky when they make ten" }] },
+      { pair: [{ src: "/images/breakdowns/nine-nested-a.jpg", label: "Mook’s walker made of squares" }, { src: "/images/breakdowns/nine-nested-b.jpg", label: "One, made of what he remembers" }] },
+      { pair: [{ src: "/images/breakdowns/nine-window-a.jpg", label: "Mook’s kneeling figure" }, { src: "/images/breakdowns/nine-window-b.jpg", label: "One, about to let the light go" }] },
+      { pair: [{ src: "/images/breakdowns/nine-edge-a.jpg", label: "Mook’s cliff" }, { src: "/images/breakdowns/nine-edge-b.jpg", label: "The edge of everything" }] },
+      { pair: [{ src: "/images/breakdowns/nine-valley-a.jpg", label: "Mook’s moon valley" }, { src: "/images/breakdowns/nine-valley-b.jpg", label: "The long road" }] },
+      { h: "Paint that stops" },
+      "Every picture is painted by code, in thousands of strokes. While the count runs, the brush marks in the sky keep swimming. When it stops, they stop too, and bare canvas eats in from the edges.",
+      { img: "/images/breakdowns/nine-bare.jpg", alt: "The count has stopped: the canvas comes back" },
+      { h: "Feet going backwards" },
+      "In three shots, One walked forward while his feet stepped back. The walk was fixed. Here he is on the road again, with the dog.",
+      { clip: "nine-walk", alt: "After the fix" },
+      { h: "As made" },
+      { facts: [["9:52", "minutes"], ["80", "shots"], ["12", "drawings a second"], ["0", "voices"]] },
+      { credits: [["Mook", "The paintings and drawings, the ten numbers and their colours, Mush and Bloom, and the world."], ["Claude", "The story and its words, the animation, the music and the sounds."]] },
+    ]
+  },
+  {
+    slug: "long-division", title: "Long Division: from one line of script to a shot", publishedAt: "2026-12-29", category: "Film breakdown", film: "Long Division",
+    summary: "Two shots from episode one, next to the words they were made from.",
+    image: "/images/breakdowns/division-red.jpg", imageAlt: "The thief jumps, and her coat fills like a sail", clip: "long-division-fall",
+    body: [
+      { h: "The script" },
+      "Nobody speaks in this season, so the script says what we see. One row, one shot. The fall at the top of this page started as this:",
+      { script: "Shot 19. Eight seconds.", see: "They jump. The coat fills like a sail. Canyon walls go by, windows, a woman watering a plant, Quarter’s hat falling beside them." },
+      { h: "A shot with one word in it" },
+      { script: "Shot 27. Eight seconds.", see: "She is about to say it. She sees the note. She reads it. The smile goes back in where it came from.", who: "Spare:", say: "No." },
+      { clip: "long-division-no", alt: "The same shot, finished. The whole scene is in her face." },
+      { h: "The giant was already painted" },
+      "The city counts its days by a giant’s footsteps. The giant is Mook’s, from a painting in a frame.",
+      { pair: [{ src: "/images/breakdowns/division-giant-a.jpg", label: "Mook’s painting" }, { src: "/images/breakdowns/division-giant-b.jpg", label: "Over the city, in the rain" }] },
+      { h: "Two colours each" },
+      "Everybody is split down the middle, the way Mook draws people. In this city the split means something: the left half is who you are, the right half is who came before you.",
+      { img: "/images/breakdowns/division-table.jpg", alt: "Sunday dinner, episode two. Follow the colours along the table." },
+      { h: "Hands that looked like horns" },
+      "The open hand had its outside fingers longest, so it read as a pair of horns. The middle fingers became the long ones, and the shots that used that hand were painted again.",
+      { pair: [{ src: "/images/breakdowns/division-hand-1.jpg", label: "Before" }, { src: "/images/breakdowns/division-hand-2.jpg", label: "After" }] },
+      { h: "As made" },
+      { facts: [["10", "episodes"], ["41", "minutes"], ["327", "shots"], ["0", "voices"]] },
+      { credits: [["Mook", "The idea of a gritty sci-fi noir season, the paintings it grew from, the split figures, the giant, and the number colours."], ["Claude", "The story, the new characters, the animation, the music and the sounds."]] },
+    ]
+  },
+  {
+    slug: "kindling", title: "Kindling: the same film, drawn twice", publishedAt: "2026-12-29", category: "Film breakdown", film: "Kindling",
+    summary: "The first version was finished. Then Mook sent more of his art, and all 68 shots were drawn again.",
+    image: "/images/breakdowns/kindling-campfire-2.jpg", imageAlt: "A fire made of painted squares", clip: "kindling-fire",
+    body: [
+      { h: "First version, second version" },
+      "Same story, same timing, same music. What changed is how much of Mook’s own hand is in it: trees with leaves of his squares, his curled brush strokes in the sky, a wobblier line.",
+      { tall: true, pair: [{ src: "/images/breakdowns/kindling-campfire-1.jpg", label: "First" }, { src: "/images/breakdowns/kindling-campfire-2.jpg", label: "Second" }] },
+      { tall: true, pair: [{ src: "/images/breakdowns/kindling-book-1.jpg", label: "First" }, { src: "/images/breakdowns/kindling-book-2.jpg", label: "Second" }] },
+      { tall: true, pair: [{ src: "/images/breakdowns/kindling-face-1.jpg", label: "First" }, { src: "/images/breakdowns/kindling-face-2.jpg", label: "Second: closer, and a hand to his mouth" }] },
+      { h: "Out of the notebook" },
+      "Two pages of Mook’s notebook became a whole set.",
+      { pair: [{ src: "/images/breakdowns/kindling-notebook-a.jpg", label: "Little frames" }, { src: "/images/breakdowns/kindling-notebook-b.jpg", label: "A city" }] },
+      { img: "/images/breakdowns/kindling-notebook-c.jpg", alt: "The same lines, in the film" },
+      { h: "The ground is a painting" },
+      "Mook and Mush fall through real paintings. Even the squares Mook talks in are cut from watercolours.",
+      { pair: [{ src: "/images/breakdowns/kindling-circles-a.jpg", label: "The painting" }, { src: "/images/breakdowns/kindling-circles-b.jpg", label: "The floor they stand on" }] },
+      { pair: [{ src: "/images/breakdowns/kindling-island-a.jpg", label: "The painting" }, { src: "/images/breakdowns/kindling-island-b.jpg", label: "The island he lands on" }] },
+      { h: "A fall that flickered" },
+      "Falling past that many small squares made the picture flash. The paintings now go by more slowly, and the walls are blurred. The film still has fast pictures, so its page says so.",
+      { h: "As made" },
+      { facts: [["4:24", "minutes"], ["68", "shots"], ["2", "versions"], ["0", "voices"]] },
+      { credits: [["Mook", "The paintings, the notebook, and Mook and Mush."], ["Claude", "The story, the animation, the music and the sounds, made in GeoV Studio."]] },
+    ]
+  },
+  {
     slug: "production-update-the-build-out", title: "Production update: building the whole world again, one pass at a time", publishedAt: "2026-12-04", category: "Production update",
-    summary: "Episode 18 is waiting while every set, character, outfit and card from the first seventeen episodes is rebuilt in a new way. Here is where it stands, and why it is worth the wait.",
+    summary: "In early December, every set, character, outfit and card from the first seventeen episodes started being rebuilt in a new way. This is where it stood.",
     image: "/images/show/build-out/cloister-hero.jpg", imageAlt: "The Cloister, rebuilt: the front at golden hour",
     body: [
+      "Update, December 29: Episode 18 is out, made in GeoV Studio. This post is from December 4 and shows the rebuilt world as it stood then.",
       "The next episode is late, on purpose. In early December the show found a new way to be made, and the first thing built that way looked good enough that Mook made the call: before Episode 18, build everything the first seventeen episodes imagined this way. Every set and prop, the whole cast, every outfit from Get Ready With Me, every HALO card. His words: “all these little amazing details and attention are very much worth the effort.”",
       { h: "The handle" },
       "Until now a scene in the show was its geometry: faces and shapes, drawn flat. The new way keeps the show’s own small data file, the .geo, but treats it as a handle. The handle is drawn out by small node trees into millions of soft points, called splats, and lit in Blender’s Cycles renderer with real light: sun, sky, lamps, bounce. Every part of a set is told what it is made of (wood with grain, brass, glass, brick, a knit blanket, a tufted rug) and that decides how it is drawn.",
