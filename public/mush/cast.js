@@ -1,4 +1,4 @@
-/* The cast, live: Mush, Mook, Finley, Puff, Leo and TV Gurl, drawn by the show’s own GeoV rigs (mm_core, mm_palette2020, mm_cast, mm_cast2020, mm_motion, mm_finley, mm_puff, mm_leo) from the episode blocks, poured into one scope the way GeoV does. The rigs are unedited apart from their comments being left out. MM_SCN is GeoV’s scene registry, stubbed. */
+/* The cast, live: Mush, Mook, Finley, Puff, Leo and TV Gurl, drawn by the show’s own GeoV rigs (mm_core, mm_palette2020, mm_cast, mm_cast2020, mm_motion, mm_finley, mm_puff, mm_leo) from the episode blocks, poured into one scope the way GeoV does. The rigs are unedited apart from their comments being left out. MM_SCN is GeoV’s scene registry, stubbed. core is what cast2.js borrows. */
 "use strict";
 window.MushRig = (function () {
     const MM_SCN = {};
@@ -1518,7 +1518,7 @@ window.MushRig = (function () {
         g.restore();
         return { scr: [C.x + f * (scr[0]), C.y + scr[1], C.x + f * scr[2], C.y + scr[3]], top: C.y + y0 };
     }
-    function tvScreen(g, C, x, y, w, h, t, bk, lw) {
+    function tvScreen(g, C, x, y, w, h, t, bk, lw) { if (typeof C.screen === 'function') { C.screen(g, x, y, w, h); return; }
         const S = C.screen || { mode: 'face' };
         const mode = S.mode || 'face';
         if (mode === 'off') {
@@ -7284,5 +7284,5 @@ window.MushRig = (function () {
         g.restore();
         return { mouth: mouthAt };
     }
-    return { LEO_ARMS, FN_POSE, fnPoseMix, mookDraw, finleyDraw, puffDraw, leoDraw, tvDraw, mmoMookIdle, mmoMookWalk, mmoMookSkate, mmoSkateDraw, mmoToonSkate, mmoToonSkateDraw, mmoMookBoard3D, mmoFinleyIdle, mmoFinleyGo, mmoPuffIdle, mmoPuffHop, mmoPuffWalk, mmoPuffGo, mmoHairCore, mmoSkirtCore, mushDraw, mushNotes, mmoMushBounce, mmoMushHop, mmoMushIdle, mmoShadowAt, mmBoil, MM };
+    return { core: { MM, mmCirclePts, mmClamp, mmLerp, mmWob, mmTrace, mmC01, mmInk, mmDot, mmTube, mmBoil, mmSeamAng, mmPair, mmIK, mmSeg, mmMix, mmH2, mmMitt, mmHandFrame, mmN3, mmV, mmD3, mmX3, mmHand, mmSmooth, mmTwos, mmVN1, mmRGBA, mmShade, mmSN1, FN_EXPR, FN_GEO, fnPose, finleyDraw, fnDense, fnHull, mmSplit, fnEyeAt, fnPr, fnCR, fnStrand },  LEO_ARMS, FN_POSE, fnPoseMix, mookDraw, finleyDraw, puffDraw, leoDraw, tvDraw, mmoMookIdle, mmoMookWalk, mmoMookSkate, mmoSkateDraw, mmoToonSkate, mmoToonSkateDraw, mmoMookBoard3D, mmoFinleyIdle, mmoFinleyGo, mmoPuffIdle, mmoPuffHop, mmoPuffWalk, mmoPuffGo, mmoHairCore, mmoSkirtCore, mushDraw, mushNotes, mmoMushBounce, mmoMushHop, mmoMushIdle, mmoShadowAt, mmBoil, MM };
 })();
