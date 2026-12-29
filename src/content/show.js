@@ -14,7 +14,7 @@ export const GEOV_URL = "/geov/";
 export const GEOV_STUDIO_URL = "/GeoV-Studio/";
 export const GEOV_ARTICLE = "/breakdowns/what-is-geov-studio";
 export const GEO_RUNTIME_URL = "/geo-runtime/"; // its own repo too
-export const MUSEUM_URL = "/museum/";
+export const SHOP_URL = "https://www.redbubble.com/people/MookSquares/shop";
 
 // Mook's own words for the About page. It shows only when there is something here.
 export const ABOUT_IN_HIS_WORDS = "";

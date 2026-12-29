@@ -1,6 +1,6 @@
 # Mook and Mush website
 
-The show’s home at https://sfdimarco.github.io/: Home, Episodes, HALO, Breakdowns and About, with Faulty Tolerance and First Road linked from Home and the footer. Built with the existing React + Vite + HashRouter stack.
+The show’s home at https://sfdimarco.github.io/: Home, Episodes, Films, HALO, Breakdowns and About, with Faulty Tolerance and First Road linked from Home and the footer. Built with the existing React + Vite + HashRouter stack.
 
 YouTube: [@MookandMush](https://www.youtube.com/@MookandMush). The shared links (channel, email, GitHub, LinkedIn, GeoV) live in `src/content/show.js`.
 
@@ -37,7 +37,9 @@ Articles appear in the archive, its search, and the recent posts on Home. Routes
 
 ## Change what Home leads with
 
-Edit `src/content/work.js`. `WORKING_ON` holds the three picture cards under the hero. Add films or other work to `MORE_WORK` and a second row appears.
+Home has a section for each kind of work: the latest cartoon, films, GeoV Studio, paintings, breakdowns, and games. Edit `src/content/work.js`: `FILM_LEAD` is the big moving picture, `PAINTINGS` the wall, `GAMES` the cards, and `HOME_BREAKDOWNS` which posts show. The latest cartoon and the row of films fill themselves in.
+
+A moving picture is a silent loop: `public/clips/<name>.mp4` (960 × 540, H.264, no sound, under about 2 MB) with its first picture beside it as `<name>.jpg`. It plays while it is on screen and has its own pause button.
 
 ## Visual sources
 
