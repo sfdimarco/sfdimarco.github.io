@@ -1,16 +1,27 @@
 // The films page (/#/films). Unlike the episodes, these play from files on this site, in public/films/.
 // Pictures are 16:9, in public/images/films/.
-// Set `flashing: true` when a film has fast flashing pictures; the page then says so.
+// Set `flashing: true` when a film or a season has fast flashing pictures; the page then says so.
+// YOUTUBE holds the id of each film that is on YouTube (unlisted, full HD). A film with an id plays from there; one without plays its file.
+const YOUTUBE = {
+  "carry-the-one-01": "MYCDggmCpTQ",
+  "carry-the-one-02": "RwJ3jcqiuns",
+  "carry-the-one-04": "5C8NJTxVfrU",
+  "carry-the-one-05": "MrhTAJmYRW4",
+  "carry-the-one-07": "bCHfFYnuf9w",
+  "carry-the-one-09": "kls42L44cA4",
+  "carry-the-one-10": "I5RfcYYzEHE",
+};
 const mp4 = (name) => [{ src: `/films/${name}.mp4`, type: "video/mp4" }];
 
 export const SEASONS = [
   {
     id: "carry-the-one",
     title: "Carry the One",
-    up: [1], // the episodes that are in public/films/; add a number with each file, and change the next two lines
-    length: "Episode 1 of 10, 6 minutes",
+    up: [3], // the episodes that play from public/films/; the others show up once YOUTUBE has their id
+    length: "Eight of ten episodes, 43 minutes",
     description: "Ten worlds are beads on a giant abacus, and the red One has gone missing. Mook, two dogs and a lantern called Carry fly out to put it back.",
-    note: "More episodes are on their way.",
+    note: "Episodes 6 and 8 come later.",
+    flashing: true,
     image: "/images/films/carry-the-one.jpg",
     episodes: [
       [1, "Carry the One", "6:29", "The One has gone missing, so they go and find it."],
@@ -45,9 +56,9 @@ export const SEASONS = [
   },
 ].map(({ up, ...season }) => ({
   ...season,
-  episodes: season.episodes.filter(([number]) => !up || up.includes(number)).map(([number, title, length, line]) => {
+  episodes: season.episodes.filter(([number]) => !up || up.includes(number) || YOUTUBE[`${season.id}-${String(number).padStart(2, "0")}`]).map(([number, title, length, line]) => {
     const name = `${season.id}-${String(number).padStart(2, "0")}`;
-    return { number, title, length, line, image: `/images/films/${name}.jpg`, files: mp4(name) };
+    return { number, title, length, line, image: `/images/films/${name}.jpg`, files: mp4(name), youtube: YOUTUBE[name] };
   }),
 }));
 
@@ -67,4 +78,4 @@ export const FILMS = [
     description: "A pop-up book that opens by itself, with words and paintings by Sean DiMarco.",
     image: "/images/films/book-of-scooter.jpg", files: mp4("book-of-scooter"),
   },
-];
+].map(film => ({ ...film, youtube: YOUTUBE[film.id] }));
