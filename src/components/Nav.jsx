@@ -2,7 +2,7 @@ import { Link, NavLink } from "react-router-dom";
 import HaloLettering from "./HaloLettering";
 import { GEOV_URL } from "../content/show";
 
-// Six short items, so the bar stays at two rows or fewer on a phone. Everything else is on Home and in the footer.
+// Seven short items, so the bar stays at two rows on a phone. Shop is a price tag. Everything else is on Home and in the footer.
 export default function Nav() {
   return (
     <header className="site-header">
@@ -13,6 +13,7 @@ export default function Nav() {
           <NavLink to="/films">Films</NavLink>
           <a href={GEOV_URL}>GeoV Studio</a>
           <NavLink to="/halo" className="halo-nav">HALO <span className="halo-nav-status">PLAYTEST</span></NavLink>
+          <NavLink to="/shop" className="tag-nav">Shop</NavLink>
           <NavLink to="/breakdowns">Breakdowns</NavLink>
           <NavLink to="/about">About</NavLink>
         </nav>

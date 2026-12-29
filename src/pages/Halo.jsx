@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import HaloCard, { CardBack } from "../components/HaloCard.jsx";
+import Actor from "../components/Actor";
+import PageTitle from "../components/PageTitle";
 import { MushTalk, HaloPath, MushFace, HaloCheer, pathSteps } from "../components/HaloMush.jsx";
 import { HALO_CARDS, HALO_BASICS, HALO_BOSSES, HALO_STARTERS, HALO_BREAKERS } from "../content/haloCards.js";
 import {
@@ -107,13 +109,32 @@ function SubNav({ binder }) {
   );
 }
 
+const COMMANDERS = ["barbarossa", "bloom", "arch", "doria", "titania", "capone"].map((id) => HALO_CARDS.find((c) => c.id === id)).filter(Boolean);
+const COMMANDER_IDS = COMMANDERS.map((c) => c.id);
+
+// The commanders the way the show's players see them: holograms, standing on the table.
+function Commanders() {
+  const [at, setAt] = useState(0), card = COMMANDERS[at];
+  return (
+    <section className="halo-commanders" aria-labelledby="halo-commanders-title">
+      <Actor who="hologram" data={COMMANDER_IDS} onSay={setAt} label="A commander, in hologram. Call the next one" />
+      <div aria-live="polite">
+        <h2 id="halo-commanders-title">{card.name}</h2>
+        <p className="halo-commander-who">{card.who} plays this commander. Attack {card.A}, defense {card.D}.</p>
+        <p>{card.text.replace(/^.*?(?=Big move)/, "").replace("once a game: ", "once a game. ")}</p>
+        <p className="halo-note">Tap the table to call the next one.</p>
+      </div>
+    </section>
+  );
+}
+
 function Learn({ binder, setBinder }) {
   return (
     <>
       <section className="halo-hero" aria-labelledby="halo-title">
         <div className="halo-intro">
           <p className="halo-kicker"><span className="halo-badge">PLAYTEST</span> The card game from Mook &amp; Mush</p>
-          <h1 id="halo-title">HALO</h1>
+          <h1 id="halo-title"><PageTitle text="HALO" act="beam" most={150} color="#ece9dd" /></h1>
           <p className="halo-deck">Seven planets round a sun. Seven rings on each. Seven ways to win.</p>
           <p className="halo-summary">Learn it with Mush below, pick your road, open your Poptarts, build a deck from what you pull, then hunt the cast one by one.</p>
           <div className="halo-actions">
@@ -132,6 +153,8 @@ function Learn({ binder, setBinder }) {
       </section>
 
       <MushTalk binder={binder} setBinder={setBinder} art={{ planets: <SevenPlanets />, planet: <OnePlanet />, grid: <TheGrid />, roads: <RoadsMini /> }} />
+
+      <Commanders />
 
       <section className="halo-learn" aria-labelledby="halo-learn-title">
         <h2 id="halo-learn-title">The rules, on one page</h2>
@@ -547,7 +570,7 @@ function Bazaar({ binder, setBinder, news }) {
   const whoOf = (k) => HALO_BOSSES.find((b) => b.key === k)?.who || k;
   return (
     <section aria-labelledby="halo-bazaar-title">
-      <header className="halo-page-head">
+      <header className="halo-page-head halo-bazaar-head"><Actor who="tortimer" label="Tortimer, behind his counter" />
         <h1 id="halo-bazaar-title">Tortimer's Card Bazaar</h1>
         <p>Like the bounty hunters on Halomint Madness: take your Draft Night deck against the cast, one on one. Every win pays {WIN_POINTS} points. Your first win over each of them pays a {BOUNTY}-point bounty too. Spend points here on more Poptarts.</p>
       </header>

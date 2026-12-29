@@ -11,6 +11,9 @@ import About from "./pages/About";
 import FaultyTolerance from "./pages/FaultyTolerance";
 import FirstRoad from "./pages/FirstRoad";
 import Halo from "./pages/Halo";
+import Shop from "./pages/Shop";
+import Hire from "./pages/Hire";
+import NotFound from "./pages/NotFound";
 
 function Site() {
   const { pathname } = useLocation();
@@ -35,6 +38,8 @@ function Site() {
           <Route path="/halo/binder" element={<Halo view="binder" />} />
           <Route path="/halo/deck" element={<Halo view="deck" />} />
           <Route path="/halo/bazaar" element={<Halo view="bazaar" />} />
+          <Route path="/shop" element={<Shop />} />
+          <Route path="/hire" element={<Hire />} />
           <Route path="/about" element={<About />} />
           <Route path="/faulty-tolerance" element={<FaultyTolerance />} />
           <Route path="/faulty-tolerance/how" element={<FaultyTolerance view="how" />} />
@@ -43,7 +48,7 @@ function Site() {
           <Route path="/faulty-tolerance/breakdowns/:slug" element={<FaultyTolerance view="article" />} />
           <Route path="/work" element={<Navigate to="/" replace />} />
           <Route path="/lab" element={<Navigate to="/" replace />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       {!pathname.startsWith("/faulty-tolerance") && pathname !== "/first-road" && <SiteFooter />}

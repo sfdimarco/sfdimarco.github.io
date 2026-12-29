@@ -9,13 +9,14 @@ export const FILM_LEAD = {
 };
 
 // Paintings, in public/images/paintings/: 4:5, and a bigger copy for big screens. The next one comes through when you rub the one on top.
+// `print` is its number in shop.js, when that painting is for sale.
 export const PAINTINGS = [
   { src: "/images/paintings/blueyel.jpg", big: "/images/paintings/blueyel-big.jpg", alt: "Yellow squares outlined in blue" },
-  { src: "/images/paintings/goldcity.jpg", big: "/images/paintings/goldcity-big.jpg", alt: "A city of small squares under a gold sky" },
-  { src: "/images/paintings/circles.jpg", big: "/images/paintings/circles-big.jpg", alt: "Red, white and blue circles on teal" },
-  { src: "/images/paintings/palms.jpg", big: "/images/paintings/palms-big.jpg", alt: "Palm trees scattered with small squares" },
-  { src: "/images/paintings/island.jpg", big: "/images/paintings/island-big.jpg", alt: "An orange island in blue dots" },
-  { src: "/images/paintings/burst.jpg", big: "/images/paintings/burst-big.jpg", alt: "A burst of tiny squares in every colour" },
+  { src: "/images/paintings/goldcity.jpg", big: "/images/paintings/goldcity-big.jpg", alt: "A city of small squares under a gold sky", print: "18" },
+  { src: "/images/paintings/circles.jpg", big: "/images/paintings/circles-big.jpg", alt: "Red, white and blue circles on teal", print: "19" },
+  { src: "/images/paintings/palms.jpg", big: "/images/paintings/palms-big.jpg", alt: "Palm trees scattered with small squares", print: "12" },
+  { src: "/images/paintings/island.jpg", big: "/images/paintings/island-big.jpg", alt: "An orange island in blue dots", print: "14" },
+  { src: "/images/paintings/burst.jpg", big: "/images/paintings/burst-big.jpg", alt: "A burst of tiny squares in every colour", print: "17" },
 ];
 
 export const HALO_COUNT = HALO_CARDS.length;
