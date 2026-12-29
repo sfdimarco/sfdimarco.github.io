@@ -1063,7 +1063,7 @@ exports.REDBUBBLE = { name: "MookSquares on Redbubble", url: show_js_1.SHOP_URL 
 // PATREON. `now` says only what a visitor finds there today. When paid membership is running again, set `paid` and it takes over.
 exports.PATREON = {
     url: "https://www.patreon.com/mookandmush",
-    now: "The watch lists are up there: every Mook and Mush cartoon in one place, and every Faulty Tolerance film in another.",
+    now: "There are two watch lists up there so far, one for Mook and Mush and one for Faulty Tolerance.",
     paid: "",
     button: "Go to Patreon",
 };
@@ -3082,10 +3082,12 @@ function smite(R) {
     const row = [["bronconiusDraw", 1.12, 0.06], ["roseDraw", 1, 0], ["gilDraw", 0.86, 0.12]], S = { look: [0, 0, 0], until: [-9, -9, -9], shh: -9, last: -9 };
     const shush = (s, i) => { S.until[i] = s.t + 1.8; S.shh = s.t; S.who = i; };
     return {
-        poke(s, p) { const i = p ? clamp(Math.floor((p.x - (s.W / 2 - s.H * 1.5)) / s.H), 0, 2) : 1; shush(s, i); setTimeout(() => { S.until = S.until.map(() => performance.now() / 1000 + 1.5); }, 420); },
+        poke(s, p) { const i = p && S.x0 ? clamp(Math.round((p.x - S.x0) / S.gap), 0, 2) : 1; shush(s, i); setTimeout(() => { S.until = S.until.map(() => performance.now() / 1000 + 1.5); }, 420); },
         frame(g, s) {
-            const { t, P } = s, H = s.H, gap = Math.min(H * 1.02, s.W / 3.3), x0 = s.W / 2 - gap, seat = H * 0.4;
-            if (P.v > 1500 && P.y > -20 && P.y < H + 20 && t - S.last > 3.2) {
+            const { t, P } = s, wide = s.W > 760, H = Math.min(s.H, wide ? 300 : 200), top = s.H - H, gap = Math.min(H * 0.92, s.W / 3.2), x0 = s.W * (wide ? 0.7 : 0.5) - gap, seat = H * 0.36;
+            S.x0 = x0;
+            S.gap = gap;
+            if (P.v > 1500 && P.y > -20 && P.y < s.H + 20 && t - S.last > 3.2) {
                 S.last = t;
                 shush(s, clamp(Math.round((P.x - x0) / gap), 0, 2));
             }
@@ -3093,7 +3095,7 @@ function smite(R) {
                 const on = t < S.until[i];
                 S.look[i] += ((on ? 1 : 0) - S.look[i]) * (s.reduce ? 1 : 0.24);
                 const x = x0 + i * gap, h = gap * 1.42 * k, yaw = Math.PI * (1 - S.look[i]) * (i === 2 ? -1 : 1) + 0.1 * S.look[i], laugh = Math.sin(t * 1.1 + i * 2) > 0.93 ? Math.sin(t * 20) * 0.012 : 0;
-                const y = H - seat * 0.55 + h * (0.52 - up), C = { x, y, h, t: s.reduce ? 0 : t, seed: 6 + i, yaw, sy: 1 + laugh, lean: 0.02 * Math.sin(t * 0.7 + i) };
+                const y = s.H - seat * 0.55 + h * (0.52 - up), C = { x, y, h, t: s.reduce ? 0 : t, seed: 6 + i, yaw, sy: 1 + laugh, lean: 0.02 * Math.sin(t * 0.7 + i) };
                 if (i === 0)
                     Object.assign(C, { brows: 1, mouth: "line", look: [0, 0.1] });
                 if (i === 1)
@@ -3106,16 +3108,16 @@ function smite(R) {
             g.lineJoin = "round";
             g.strokeStyle = "#000";
             g.lineWidth = Math.max(2.4, H * 0.016);
-            for (let i = -3; i < 6; i++) {
+            for (let i = -Math.ceil(x0 / gap) - 1; x0 + i * gap < s.W + gap; i++) {
                 const x = x0 + i * gap, w = gap * 0.9;
                 g.fillStyle = i >= 0 && i < 3 ? "#8f2f45" : "#6d2436";
                 const q = new Path2D();
-                q.moveTo(x - w / 2, H + 8);
-                q.lineTo(x - w / 2, H - seat * 0.72);
-                q.quadraticCurveTo(x - w / 2, H - seat, x - w * 0.34, H - seat);
-                q.lineTo(x + w * 0.34, H - seat);
-                q.quadraticCurveTo(x + w / 2, H - seat, x + w / 2, H - seat * 0.72);
-                q.lineTo(x + w / 2, H + 8);
+                q.moveTo(x - w / 2, s.H + 8);
+                q.lineTo(x - w / 2, s.H - seat * 0.72);
+                q.quadraticCurveTo(x - w / 2, s.H - seat, x - w * 0.34, s.H - seat);
+                q.lineTo(x + w * 0.34, s.H - seat);
+                q.quadraticCurveTo(x + w / 2, s.H - seat, x + w / 2, s.H - seat * 0.72);
+                q.lineTo(x + w / 2, s.H + 8);
                 q.closePath();
                 g.fill(q);
                 g.stroke(q);
@@ -3124,7 +3126,7 @@ function smite(R) {
             if (a < 1.7) {
                 const x = x0 + S.who * gap;
                 g.globalAlpha = 1 - ease((a - 1.3) / 0.4);
-                (0, haloHand_1.c7UText)(g, "SHHH", clamp(x + gap * 0.5, 70, s.W - 70), H * 0.24 - 6 * Math.sin(Math.min(1, a * 4) * Math.PI), H * 0.15, { align: "center", col: "#FFEDED", t, seed: 5 });
+                (0, haloHand_1.c7UText)(g, "SHHH", clamp(x + gap * 0.5, 70, s.W - 70), top + H * 0.24 - 6 * Math.sin(Math.min(1, a * 4) * Math.PI), H * 0.15, { align: "center", col: "#FFEDED", t, seed: 5 });
                 g.globalAlpha = 1;
             }
             s.wrap.dataset.mode = S.look.some(k => k > 0.5) ? "shh" : "watching";
@@ -4948,7 +4950,7 @@ function About() {
                         " episodes on YouTube.")),
                 __R.createElement("li", null,
                     __R.createElement(react_router_dom_1.Link, { to: "/films" }, "Films"),
-                    __R.createElement("span", null, "A ten-episode season and short films, free to watch.")),
+                    __R.createElement("span", null, "Long Division, Carry the One and the short films, free to watch.")),
                 __R.createElement("li", null,
                     __R.createElement(react_router_dom_1.Link, { to: "/halo" }, "HALO"),
                     __R.createElement("span", null, "The card game from the show, in playtest.")),
@@ -5296,7 +5298,7 @@ exports.default = LooseTitle;
 const react_1 = require("react");
 // Faulty by name. Touch a letter and its bolt gives: it swings from one corner until somebody taps it straight.
 function LooseTitle({ lines, children }) {
-    const [loose, setLoose] = (0, react_1.useState)({ "0-3": true });
+    const [loose, setLoose] = (0, react_1.useState)({ "0-5": true });
     const text = lines.join(" ");
     return __R.createElement("h1", { className: "ft-loose" },
         __R.createElement("span", { className: "sr-only" }, text),
@@ -7033,18 +7035,19 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.default = Shop;
 const react_1 = require("react");
-const react_router_dom_1 = require("react-router-dom");
 const Actor_1 = __importDefault(require("../components/Actor"));
 const HaloLettering_1 = __importDefault(require("../components/HaloLettering"));
 const PageTitle_1 = __importDefault(require("../components/PageTitle"));
 const shop_1 = require("../content/shop");
 const usePageTitle_1 = require("../lib/usePageTitle");
-function Wall({ pieces, className = "" }) {
-    return __R.createElement("ul", { className: `wall ${className}` }, pieces.map(p => __R.createElement("li", { key: p.id },
-        __R.createElement("a", { href: p.url, target: "_blank", rel: "noreferrer" },
-            __R.createElement("span", { className: "frame" },
-                __R.createElement("img", { src: p.image, alt: "", width: "480", height: "600", loading: "lazy" })),
-            __R.createElement("b", null, p.name)))));
+function Wall({ pieces, className = "", children }) {
+    return __R.createElement("ul", { className: `wall ${className}` },
+        pieces.map(p => __R.createElement("li", { key: p.id },
+            __R.createElement("a", { href: p.url, target: "_blank", rel: "noreferrer" },
+                __R.createElement("span", { className: "frame" },
+                    __R.createElement("img", { src: p.image, alt: "", width: "480", height: "600", loading: "lazy" })),
+                __R.createElement("b", null, p.name)))),
+        children);
 }
 // Tortimer keeps the counter, Barbarossa keeps the jar. What's for sale is in src/content/shop.js.
 function Shop() {
@@ -7074,7 +7077,13 @@ function Shop() {
             __R.createElement("h2", { id: "wall-title" },
                 __R.createElement(HaloLettering_1.default, { text: "Paintings", cap: 60 })),
             __R.createElement("p", { className: "band-line" }, "Tap one to see everything it comes on."),
-            __R.createElement(Wall, { pieces: shop_1.PRINTS })),
+            __R.createElement(Wall, { pieces: shop_1.PRINTS },
+                __R.createElement("li", { className: "wall-more" },
+                    __R.createElement("a", { href: shop_1.REDBUBBLE.url, target: "_blank", rel: "noreferrer" },
+                        __R.createElement(HaloLettering_1.default, { text: "See them all", cap: 44 }),
+                        __R.createElement("span", null,
+                            shop_1.PRINTS.length + shop_1.PATTERNS.length,
+                            " designs on Redbubble"))))),
         __R.createElement("section", { className: "wrap shop-wall", "aria-labelledby": "patterns-title" },
             __R.createElement("h2", { id: "patterns-title" },
                 __R.createElement(HaloLettering_1.default, { text: "Patterns", cap: 60 })),
@@ -7101,7 +7110,7 @@ function Shop() {
                         __R.createElement("a", { className: "button button-yellow", href: shop_1.PATREON.url, target: "_blank", rel: "noreferrer" }, shop_1.PATREON.button))))));
 }
 
-},{"react":1,"react-router-dom":8,"../components/Actor":30,"../components/HaloLettering":10,"../components/PageTitle":43,"../content/shop":15,"../lib/usePageTitle":41}],
+},{"react":1,"../components/Actor":30,"../components/HaloLettering":10,"../components/PageTitle":43,"../content/shop":15,"../lib/usePageTitle":41}],
 [function(module,exports,require){const __R=require("react");
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
