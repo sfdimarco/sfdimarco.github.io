@@ -7,6 +7,7 @@ const YOUTUBE = {
   "carry-the-one-02": "RwJ3jcqiuns",
   "carry-the-one-04": "5C8NJTxVfrU",
   "carry-the-one-05": "MrhTAJmYRW4",
+  "carry-the-one-06": "QCuIZFBxKDI",
   "carry-the-one-07": "bCHfFYnuf9w",
   "carry-the-one-09": "kls42L44cA4",
   "carry-the-one-10": "I5RfcYYzEHE",
@@ -18,9 +19,9 @@ export const SEASONS = [
     id: "carry-the-one",
     title: "Carry the One",
     up: [3], // the episodes that play from public/films/; the others show up once YOUTUBE has their id
-    length: "Eight of ten episodes, 43 minutes",
+    length: "Nine episodes, 48 minutes",
     description: "Ten worlds are beads on a giant abacus, and the red One has gone missing. Mook, two dogs and a lantern called Carry fly out to put it back.",
-    note: "Episodes 6 and 8 come later.",
+    note: "Episode 8 comes later.",
     flashing: true,
     image: "/images/films/carry-the-one.jpg",
     episodes: [
