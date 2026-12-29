@@ -2541,7 +2541,7 @@ function Actor({ who, label, className = "", data, onSay }) {
     props.current = { data, onSay };
     (0, react_1.useEffect)(() => {
         const wrap = wrapRef.current, canvas = canvasRef.current;
-        let raf = 0, visible = false, dead = false, last = 0, brain = null;
+        let raf = 0, visible = false, dead = false, last = 0, brain = null, early = null;
         const reduce = (0, cast_1.calm)(), now = () => performance.now() / 1000;
         const s = { W: 0, H: 0, t: now(), dt: 0, reduce, wrap, get data() { return props.current.data; }, emit: (v) => props.current.onSay?.(v), P: { x: null, y: null, vx: 0, v: 0, t: -9, down: false, dragged: 0 } };
         let dpr = 1;
@@ -2607,8 +2607,10 @@ function Actor({ who, label, className = "", data, onSay }) {
             raf = requestAnimationFrame(tick);
         } };
         pokeRef.current = (e) => {
-            if (!brain)
+            if (!brain) {
+                early = e.nativeEvent ? { detail: e.detail, clientX: e.clientX, clientY: e.clientY } : null;
                 return;
+            } // tapped before they'd arrived: they hear it when they do
             const p = e.detail === 0 ? null : place(e); // Enter or Space has no place
             if (p) {
                 s.P.x = p.x;
@@ -2625,7 +2627,12 @@ function Actor({ who, label, className = "", data, onSay }) {
             visible = en.isIntersecting;
             if (visible && !brain && !dead)
                 (0, cast_1.loadCast)(who in TOWN).then(R => { if (dead)
-                    return; brain = (TOWN[who] || HOME[who])(R); wrap.dataset.ready = "true"; kick(); }).catch(() => { });
+                    return; brain = (TOWN[who] || HOME[who])(R); wrap.dataset.ready = "true"; kick(); if (early) {
+                    const e = early;
+                    early = null;
+                    setTimeout(() => { if (!dead)
+                        pokeRef.current(e); }, 250);
+                } }).catch(() => { });
             kick();
         }, { rootMargin: "80px" });
         io.observe(wrap);
@@ -3049,12 +3056,12 @@ function tvgurl(R) {
     return {
         poke: flip,
         frame(g, s) {
-            const { t, P, dt } = s, h = Math.min(s.H * 0.86, s.W * 0.98), y = s.H - 5, edge = h * 0.62;
+            const { t, P, dt } = s, h = Math.min(s.H * 0.86, s.W * 0.98), y = s.H - 5, edge = h * 0.62, far = h * 0.8;
             if (S.x == null)
-                S.x = clamp(s.W * 0.5, edge, Math.max(edge, s.W - edge));
+                S.x = clamp(s.W * 0.46, edge, Math.max(edge, s.W - far));
             const here = P.x != null && P.y > -30 && P.y < s.H + 30, d = here && t - S.t0 > 1.5 ? P.x - S.x : 0;
             const go = Math.abs(d) > h * 0.5 && !s.reduce ? Math.sign(d) * h * 0.55 * dt : 0;
-            S.x = clamp(S.x + go, edge, Math.max(edge, s.W - edge));
+            S.x = clamp(S.x + go, edge, Math.max(edge, s.W - far));
             S.ph += Math.abs(go) / (h * 0.34);
             const age = t - S.t0, snow = age < 0.34, jolt = age < 0.5 ? Math.exp(-age * 9) * Math.sin(age * 34) : 0, im = S.pics[S.ch];
             const picture = (q, x0, y0, w, hh) => {
@@ -6114,7 +6121,7 @@ function Commanders() {
                 ", defense ",
                 card.D,
                 "."),
-            __R.createElement("p", null, card.text.replace(/^.*?(?=Big move)/, "")),
+            __R.createElement("p", null, card.text.replace(/^.*?(?=Big move)/, "").replace("once a game: ", "once a game. ")),
             __R.createElement("p", { className: "halo-note" }, "Tap the table to call the next one."))));
 }
 function Learn({ binder, setBinder }) {
