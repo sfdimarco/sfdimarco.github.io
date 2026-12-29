@@ -22,3 +22,11 @@
   .first-road-hero, .first-road-guides { grid-template-columns:1fr; }
   .first-road-plate { width:100%; max-width:33rem; }
 }
+/* the paper boat */
+.fr-harbor { display:block; width:100%; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.fr-boat { transform:translate(var(--x,0),var(--y,0)) scale(calc(var(--k,1) * var(--way,1)),var(--k,1)); transform-origin:337px 372px; transition:transform var(--s,1s) cubic-bezier(.4,.05,.4,1); }
+.fr-rock { transform-origin:337px 390px; animation:fr-rock 3.2s ease-in-out infinite alternate; }
+@keyframes fr-rock { from { transform:rotate(-2.6deg); } to { transform:rotate(2.6deg) translateY(3px); } }
+.fr-sun { transition:transform 1.4s ease-in,fill 1.4s; } .fr-harbor svg { transition:filter 1.6s; }
+.fr-night .fr-sun { transform:translateY(96px); fill:#d9774f; } .fr-night svg { filter:brightness(.62) saturate(.9) hue-rotate(16deg); }
+.first-road .shelf { border-bottom-color:#8b6a43; }

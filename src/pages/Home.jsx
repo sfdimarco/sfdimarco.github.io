@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import JumpTitle from "../components/JumpTitle";
 import HaloLettering from "../components/HaloLettering";
@@ -15,7 +15,8 @@ import { episodes, watchUrl } from "../content/episodes";
 import { breakdowns } from "../content/breakdowns";
 import { FILMS, SEASONS } from "../content/films";
 import { FILM_LEAD, HALO_COUNT, HOME_BREAKDOWNS, PAINTINGS } from "../content/work";
-import { GEOV_URL, GEOV_STUDIO_URL, SHOP_URL } from "../content/show";
+import { GEOV_URL, GEOV_STUDIO_URL } from "../content/show";
+import { printOf } from "../content/shop";
 import { usePageTitle } from "../lib/usePageTitle";
 
 const PAPER = "#FFEDED";
@@ -24,6 +25,7 @@ const PAPER = "#FFEDED";
 export default function Home() {
   usePageTitle();
   const hello = useRef(null);
+  const [painting, setPainting] = useState(0), print = printOf(PAINTINGS[painting].print);
   const latest = episodes[0];
   const toHello = () => { hello.current.scrollIntoView({ behavior: "smooth", block: "start" }); hello.current.focus({ preventScroll: true }); };
   return <div className="home">
@@ -57,8 +59,8 @@ export default function Home() {
     </section>
 
     <section className="band band-paint" aria-labelledby="paintings-title">
-      <RubPainting paintings={PAINTINGS} />
-      <div className="paint-label"><h2 id="paintings-title"><HaloLettering text="Paintings" cap={60} /></h2><p>Painted by hand. Rub this one and the next comes through.</p><a className="text-link" href={SHOP_URL} target="_blank" rel="noreferrer">Prints on Redbubble</a></div>
+      <RubPainting paintings={PAINTINGS} onShow={setPainting} />
+      <div className="paint-label"><h2 id="paintings-title"><HaloLettering text="Paintings" cap={60} /></h2><p>Painted by hand. Rub this one and the next comes through.</p>{print && <a className="text-link" href={print.url} target="_blank" rel="noreferrer">Take {print.name} home</a>}<Link className="text-link" to="/shop">{print ? "All the prints" : "Prints in the shop"}</Link></div>
     </section>
 
     <section className="band band-yellow" aria-labelledby="geov-title">

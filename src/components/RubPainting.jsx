@@ -6,7 +6,7 @@ const GROW = 0.34; // seconds for one square to turn over
 
 // One big painting. Rub it and the next one comes through in squares, big ones and little ones, the way Mook paints them.
 // Tap it and the whole picture turns over from where you touched. Left alone, a patch turns by itself now and then.
-export default function RubPainting({ paintings }) {
+export default function RubPainting({ paintings, onShow }) {
   const canvasRef = useRef(null), nextRef = useRef(null), at = useRef(0);
   const [shown, setShown] = useState(0);
 
@@ -50,7 +50,7 @@ export default function RubPainting({ paintings }) {
       base = fit(a); over = fit(b); cut(); dirty = true; canvas.dataset.ready = "true"; kick();
     };
     const advance = async () => {
-      const i = at.current = (at.current + 1) % paintings.length; setShown(i);
+      const i = at.current = (at.current + 1) % paintings.length; setShown(i); onShow?.(i);
       base = over; over = null; cells = []; live = [];
       const im = await load(i + 1); if (dead) return;
       over = fit(im); cut(); idle = now();

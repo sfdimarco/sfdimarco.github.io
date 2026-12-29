@@ -1,4 +1,5 @@
 import { Link, Navigate, useParams } from "react-router-dom";
+import FhatReads from "../components/FhatReads";
 import Loop from "../components/Loop";
 import ArticleBlocks from "../components/ArticleBlocks";
 import { breakdowns } from "../content/breakdowns";
@@ -18,5 +19,6 @@ export default function BreakdownPost() {
     <div className="article-body"><ArticleBlocks body={post.body} />{post.links && <div className="actions">{post.links.map(l => <a key={l.href} className="button" href={l.href}>{l.label}</a>)}</div>}</div>
     {episode && <aside className="related-episode"><p>Watch the cartoon</p><h2>{episode.title}</h2><a className="button button-yellow" href={watchUrl(episode.videoId)} target="_blank" rel="noreferrer">Watch on YouTube</a><Link className="text-link" to="/episodes">Browse episodes</Link></aside>}
     {post.film && <aside className="related-episode"><p>Watch the film</p><h2>{post.film}</h2><Link className="button button-yellow" to="/films">Go to Films</Link></aside>}
+    <FhatReads key={slug} />
   </article>;
 }

@@ -204,4 +204,11 @@
 
 @media(prefers-reduced-motion:reduce){.ft-site *,.ft-site *:before,.ft-site *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
-
+/* the title's loose letters */
+.ft-loose-line{display:block}
+.ft-loose-line>span:not(.ft-title-dot){display:inline-block;cursor:pointer;transform-origin:8% 14%;transition:transform .32s cubic-bezier(.3,1.8,.5,1)}
+.ft-loose-line>span.off{transform:rotate(17deg);animation:ft-loose 1.7s cubic-bezier(.3,.2,.4,1)}
+.ft-loose-line>span.off:nth-child(even){transform-origin:90% 12%;transform:rotate(-14deg);animation-name:ft-loose-back}
+@keyframes ft-loose{0%{transform:rotate(0)}22%{transform:rotate(34deg)}42%{transform:rotate(6deg)}62%{transform:rotate(24deg)}80%{transform:rotate(13deg)}100%{transform:rotate(17deg)}}
+@keyframes ft-loose-back{0%{transform:rotate(0)}22%{transform:rotate(-29deg)}42%{transform:rotate(-5deg)}62%{transform:rotate(-20deg)}80%{transform:rotate(-11deg)}100%{transform:rotate(-14deg)}}
+.ft-site .shelf{border-bottom-color:var(--ft-yellow);box-shadow:none;margin-top:30px}

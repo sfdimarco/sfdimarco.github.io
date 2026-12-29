@@ -1,6 +1,6 @@
 # Mook and Mush website
 
-The show’s home at https://sfdimarco.github.io/: Home, Episodes, Films, HALO, Breakdowns and About, with Faulty Tolerance and First Road linked from Home and the footer. Built with the existing React + Vite + HashRouter stack.
+The show’s home at https://sfdimarco.github.io/: Home, Episodes, Films, HALO, Shop, Breakdowns, About and Work with Mook, with Faulty Tolerance and First Road linked from Home and the footer. Built with the existing React + Vite + HashRouter stack.
 
 YouTube: [@MookandMush](https://www.youtube.com/@MookandMush). The shared links (channel, email, GitHub, LinkedIn, GeoV) live in `src/content/show.js`.
 
@@ -22,6 +22,12 @@ The production output is `dist/`. GitHub Pages builds and deploys **pushes to `m
 ## Add a cartoon
 
 Edit `src/content/episodes.js`. Add a record at the top of the array with a unique `id`, the YouTube `videoId`, `title`, `publishedAt` in `YYYY-MM-DD` form, and a short `description`. Array order controls the archive and Home’s latest episode. Use the upload’s actual title and date; production episode numbering may differ. The player uses the matching YouTube thumbnail. Every player has a separate direct watch link.
+
+## Change what's for sale
+
+Everything the site sells is in `src/content/shop.js`. `PRINTS` and `PATTERNS` are the designs on Redbubble; each needs its Redbubble number and a picture in `public/images/shop/`. A new shop goes in `MORE_SHOPS` (`name`, `url`, `image`, `line`) and gets its own wall on the Shop page. `PATREON.now` says what is really on Patreon today; fill in `PATREON.paid` when members get something, and it takes over. `HIRE.offer` puts a priced offer on the Work with Mook page; while it is `null` the page only invites people to write. A painting in `src/content/work.js` with a `print` id links to its own prints from Home.
+
+The shelf at the foot of every page (`src/components/Shelf.jsx`) leads to the shop, Patreon and Work with Mook.
 
 ## Add a film
 
@@ -45,10 +51,14 @@ The characters are the show's own GeoV rigs in `public/mush/cast.js`, drawn live
 
 A moving picture is a silent loop: `public/clips/<name>.mp4` (960 × 540, H.264, no sound, under about 2 MB) with its first picture beside it as `<name>.jpg`. It plays while it is on screen and has its own pause button.
 
+## The letters and characters on the other pages
+
+`src/components/PageTitle.jsx` writes a page's name in Mook's hand. `act` picks what the letters do when touched, one for each page. The characters on these pages are in `src/lib/actors2.js` and use `public/mush/cast2.js` as well, which only loads when one of them comes on screen. Their styles are in `src/styles/town.css`.
+
 ## Visual sources
 
 The flat five-colour palette and original artwork come from the show bible. `src/lib/haloHand.js` preserves the custom `mm_uncial7.js` glyph paths with only their required deterministic helpers from `mm_core.js`. `HaloLettering.jsx` keeps equivalent HTML text, provides a text fallback, and freezes the boil for reduced motion. There are no external font dependencies.
 
 Source references for the initial article drafts and artwork are recorded in [docs/content-sources.md](docs/content-sources.md).
 
-Legacy portfolio pages and standalone tools remain in Git history/source, but the new application’s navigation and routes centre on the show. The old `/work` and `/lab` hash routes redirect to Home.
+Legacy portfolio pages and standalone tools remain in Git history/source, but the new application’s navigation and routes centre on the show. The old `/work` and `/lab` hash routes redirect to Home; any other unknown address gets the Lost page.

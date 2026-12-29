@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import FilmPlayer from "../components/FilmPlayer";
+import FilmsHead from "../components/FilmsHead";
 import { FILMS, SEASONS } from "../content/films";
 import { usePageTitle } from "../lib/usePageTitle";
 
@@ -28,12 +29,11 @@ function Season({ season, eager }) {
 
 export default function Films() {
   usePageTitle("Films");
-  return <div className="wrap page">
-    <header className="page-heading"><h1>Films</h1><p>Music, no voices. Turn the sound on.</p></header>
+  return <><FilmsHead /><div className="wrap page">
     {SEASONS.map((season, i) => <Season season={season} eager={!i} key={season.id} />)}
     <div className="film-list">{FILMS.map(film => <article className="film" id={`film-${film.id}`} key={film.id}>
       <FilmPlayer title={film.title} image={film.image} files={film.files} />
       <div className="film-copy"><p className="film-length">{film.length}{film.flashing && <span className="card-tag">FLASHING PICTURES</span>}</p><h2>{film.title}</h2><p>{film.description}</p></div>
     </article>)}</div>
-  </div>;
+  </div></>;
 }
