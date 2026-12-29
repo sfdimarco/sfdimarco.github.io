@@ -13,7 +13,7 @@ import ContactLinks from "../components/ContactLinks";
 import { HarborIllustration } from "./FirstRoad";
 import { episodes, watchUrl } from "../content/episodes";
 import { breakdowns } from "../content/breakdowns";
-import { FILMS, SEASON } from "../content/films";
+import { FILMS, SEASONS } from "../content/films";
 import { FILM_LEAD, HALO_COUNT, HOME_BREAKDOWNS, PAINTINGS } from "../content/work";
 import { GEOV_URL, GEOV_STUDIO_URL, SHOP_URL } from "../content/show";
 import { usePageTitle } from "../lib/usePageTitle";
@@ -51,7 +51,7 @@ export default function Home() {
           <div className="film-stage-lead"><h3>{FILM_LEAD.title}</h3><p>{FILM_LEAD.line}</p><div className="actions"><Link className="button button-yellow" to="/films">Watch it free</Link><Link className="text-link" to="/films">All films</Link></div></div>
         </div>
       </div>
-      <div className="wrap film-strip">{[SEASON, ...FILMS].filter(film => film.title !== FILM_LEAD.title).map(film => <Link key={film.id} to="/films"><img src={film.image} alt="" width="1280" height="720" loading="lazy" /><h3>{film.title}</h3></Link>)}</div>
+      <div className="wrap film-strip">{[...SEASONS, ...FILMS].filter(film => film.title !== FILM_LEAD.title).map(film => <Link key={film.id} to="/films"><img src={film.image} alt="" width="1280" height="720" loading="lazy" /><h3>{film.title}</h3></Link>)}</div>
       <p className="wrap whisper">Puff comes closer when you hold still.</p>
       <Actor who="puff" label="Puff. Say hello" />
     </section>

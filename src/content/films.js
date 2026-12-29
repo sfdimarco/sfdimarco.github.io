@@ -3,28 +3,53 @@
 // Set `flashing: true` when a film has fast flashing pictures; the page then says so.
 const mp4 = (name) => [{ src: `/films/${name}.mp4`, type: "video/mp4" }];
 
-export const SEASON = {
-  id: "long-division",
-  title: "Long Division",
-  length: "Ten episodes, 41 minutes",
-  description: "In the city of Tally, people pay with days they’ve lived. Then somebody steals one from the most dangerous family in town, and she’s eight years old.",
-  image: "/images/films/long-division.jpg",
-  episodes: [
-    ["Zero", "4:17", "The thief is under Pike’s own bed."],
-    ["Two", "3:52", "Sunday dinner, seen from under the table."],
-    ["Three", "3:56", "Never tell a singer a secret."],
-    ["Four", "3:48", "A day off at the docks. Then they come for the child."],
-    ["Five", "3:51", "A forger paints a day that never happened."],
-    ["Six", "3:35", "Mudge gets in the ring."],
-    ["Seven", "4:13", "The whole city falls asleep, except one."],
-    ["Eight", "4:21", "The surgeon says what he did."],
-    ["Nine", "3:48", "Mama Nine, alone with the child."],
-    ["One", "5:21", "The one that was missing."],
-  ].map(([title, length, line], i) => {
-    const number = String(i + 1).padStart(2, "0");
-    return { title, length, line, image: `/images/films/long-division-${number}.jpg`, files: mp4(`long-division-${number}`) };
+export const SEASONS = [
+  {
+    id: "carry-the-one",
+    title: "Carry the One",
+    up: [1], // the episodes that are in public/films/; add a number with each file, and change the next two lines
+    length: "Episode 1 of 10, 6 minutes",
+    description: "Ten worlds are beads on a giant abacus, and the red One has gone missing. Mook, two dogs and a lantern called Carry fly out to put it back.",
+    note: "More episodes are on their way.",
+    image: "/images/films/carry-the-one.jpg",
+    episodes: [
+      [1, "Carry the One", "6:29", "The One has gone missing, so they go and find it."],
+      [2, "Borrow", "6:09", "A sea one inch deep, and a captain who stopped painting."],
+      [3, "Remainder", "5:20", "Carry splits into hundreds, and one little piece likes it there."],
+      [4, "Root", "5:03", "The forest eats names. This time it’s Mook who forgets."],
+      [5, "Times", "4:34", "A thousand copies of Carry, and every one says yes."],
+      [6, "Equals", "4:41", "Two moons at war, and a wall down the middle of a face."],
+      [7, "Odds", "4:28", "A funfair full of every choice he didn’t make."],
+      [9, "Nine", "3:58", "The Eraser takes everything. Carry stands in the way."],
+      [10, "Ten", "6:59", "After nine there’s no next number, so you carry the one."],
+    ],
+  },
+  {
+    id: "long-division",
+    title: "Long Division",
+    length: "Ten episodes, 41 minutes",
+    description: "In the city of Tally, people pay with days they’ve lived. Then somebody steals one from the most dangerous family in town, and she’s eight years old.",
+    image: "/images/films/long-division.jpg",
+    episodes: [
+      [1, "Zero", "4:17", "The thief is under Pike’s own bed."],
+      [2, "Two", "3:52", "Sunday dinner, seen from under the table."],
+      [3, "Three", "3:56", "Never tell a singer a secret."],
+      [4, "Four", "3:48", "A day off at the docks. Then they come for the child."],
+      [5, "Five", "3:51", "A forger paints a day that never happened."],
+      [6, "Six", "3:35", "Mudge gets in the ring."],
+      [7, "Seven", "4:13", "The whole city falls asleep, except one."],
+      [8, "Eight", "4:21", "The surgeon says what he did."],
+      [9, "Nine", "3:48", "Mama Nine, alone with the child."],
+      [10, "One", "5:21", "The one that was missing."],
+    ],
+  },
+].map(({ up, ...season }) => ({
+  ...season,
+  episodes: season.episodes.filter(([number]) => !up || up.includes(number)).map(([number, title, length, line]) => {
+    const name = `${season.id}-${String(number).padStart(2, "0")}`;
+    return { number, title, length, line, image: `/images/films/${name}.jpg`, files: mp4(name) };
   }),
-};
+}));
 
 export const FILMS = [
   {
