@@ -4,6 +4,7 @@ import Nav from "./components/Nav";
 import SiteFooter from "./components/SiteFooter";
 import Home from "./pages/Home";
 import Episodes from "./pages/Episodes";
+import Films from "./pages/Films";
 import Breakdowns from "./pages/Breakdowns";
 import BreakdownPost from "./pages/BreakdownPost";
 import About from "./pages/About";
@@ -25,6 +26,7 @@ function Site() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/episodes" element={<Episodes />} />
+          <Route path="/films" element={<Films />} />
           <Route path="/breakdowns" element={<Breakdowns />} />
           <Route path="/breakdowns/:slug" element={<BreakdownPost />} />
           <Route path="/first-road" element={<FirstRoad />} />

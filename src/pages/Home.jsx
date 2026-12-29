@@ -9,6 +9,7 @@ import ContactLinks from "../components/ContactLinks";
 import { HarborIllustration } from "./FirstRoad";
 import { episodes, watchUrl } from "../content/episodes";
 import { breakdowns } from "../content/breakdowns";
+import { FILMS, SEASON } from "../content/films";
 import { WORKING_ON, MORE_WORK } from "../content/work";
 import { CHANNEL_URL, GEOV_URL, GEOV_ARTICLE, MUSEUM_URL } from "../content/show";
 import { formatDate } from "../lib/formatDate";
@@ -33,6 +34,10 @@ export default function Home() {
       <div className="section-heading"><h2 id="now-title">Working on now</h2></div>
       <PictureCards cards={WORKING_ON} />
       {MORE_WORK.length > 0 && <PictureCards cards={MORE_WORK} />}
+    </section>
+    <section className="home-section wrap" aria-labelledby="films-title">
+      <div className="section-heading"><h2 id="films-title">New films</h2><Link className="text-link" to="/films">All films</Link></div>
+      <div className="film-cards">{[SEASON, ...FILMS].map(film => <Link className="picture-card" key={film.id} to="/films"><div className="card-art"><img src={film.image} alt="" width="1280" height="720" loading="lazy" /></div><h3>{film.title}</h3></Link>)}</div>
     </section>
     <section className="mush-section wrap" aria-labelledby="mush-title">
       <MushYard />
