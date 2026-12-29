@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
+import { loadCast } from "../lib/cast";
 
 // Mush, live. Every pixel is the show's own mushDraw, and every move is the show's own
-// mmoMushBounce / mmoMushHop / mmoMushIdle (public/mush/rig.js). This file is only the
+// mmoMushBounce / mmoMushHop / mmoMushIdle (public/mush/cast.js). This file is only the
 // state machine that decides which move to make next.
 //
 //   IDLE ──pointer far──▶ NOTICE ──▶ CHASE (bounce-walk) ──arrived──▶ IDLE
@@ -11,21 +12,10 @@ import { useEffect, useRef } from "react";
 //
 // Plans are only changed with his feet on the ground, so nothing ever skates.
 
-let rigPromise = null;
-function loadRig() {
-  if (window.MushRig) return Promise.resolve(window.MushRig);
-  if (!rigPromise) rigPromise = new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = "/mush/rig.js"; s.async = true;
-    s.onload = () => resolve(window.MushRig); s.onerror = reject;
-    document.head.appendChild(s);
-  });
-  return rigPromise;
-}
-
 const NOTES = ["C5:0.14 E5:0.14 G5:0.22", "G5:0.12 E5:0.12 C6:0.26", "E5:0.1 F5:0.1 G5:0.1 A5:0.24", "D5:0.16 B4:0.16 G5:0.3"];
 
-export default function MushYard({ height = 300 }) {
+// The bottom edge of the yard is the ground: whatever comes under it on the page is what he walks on.
+export default function MushYard() {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
 
@@ -34,7 +24,7 @@ export default function MushYard({ height = 300 }) {
     if (!wrap || !canvas) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     let R = null, raf = 0, visible = true, dead = false;
-    let W = 0, H = height, dpr = 1;
+    let W = 0, H = 0, dpr = 1;
     const now = () => performance.now() / 1000;
 
     // ── state ──
@@ -43,13 +33,14 @@ export default function MushYard({ height = 300 }) {
 
     const size = () => {
       const r = wrap.getBoundingClientRect();
-      W = Math.max(280, r.width); H = height; dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = Math.max(280, r.width); H = r.height; dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       canvas.style.width = W + "px"; canvas.style.height = H + "px";
-      if (!S.x) S.x = W * 0.5;
+      if (!S.x) S.x = W * 0.3;
+      S.x = Math.min(S.x, W - 40);
     };
-    const mh = () => Math.min(150, Math.max(110, H * 0.5));   // Mush's height in px
-    const ground = () => H - 22;
+    const mh = () => Math.min(190, Math.max(110, H * 0.6));   // Mush's height in px
+    const ground = () => H - 2;
 
     const toLocal = (e) => {
       const r = canvas.getBoundingClientRect();
@@ -86,12 +77,6 @@ export default function MushYard({ height = 300 }) {
       const t = now(), age = t - S.t0, h = mh(), gy = ground();
       const g = canvas.getContext("2d");
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-
-      // the ground: a marker line with a little boil
-      g.save(); g.strokeStyle = "#211e24"; g.lineWidth = 2.5; g.lineCap = "round"; g.beginPath();
-      const bk = R.mmBoil(t);
-      for (let x = 0; x <= W; x += 24) { const y = gy + 6 + Math.sin(x * 0.05 + bk * 1.7) * 0.8; x ? g.lineTo(x, y) : g.moveTo(x, y); }
-      g.stroke(); g.restore();
 
       const target = P.x == null ? S.x : clampX(P.x);
       const lookDir = Math.sign(target - S.x) || S.dir;
@@ -154,7 +139,7 @@ export default function MushYard({ height = 300 }) {
       // contact shadow, shrinking as he lifts
       const k = 1 / (1 + Math.max(0, lift / h) * 2.2);
       g.save(); g.fillStyle = "rgba(33,30,36,0.16)"; g.beginPath();
-      g.ellipse(C.x, gy + 4, h * 0.34 * (0.6 + 0.4 * k), h * 0.06 * (0.6 + 0.4 * k), 0, 0, Math.PI * 2); g.fill(); g.restore();
+      g.ellipse(C.x, gy - 1, h * 0.34 * (0.6 + 0.4 * k), h * 0.06 * (0.6 + 0.4 * k), 0, 0, Math.PI * 2); g.fill(); g.restore();
 
       wrap.dataset.mode = S.mode; wrap.dataset.x = Math.round(C.x);
       try { R.mushDraw(g, C); } catch (err) { console.warn("[mush]", err); return; }
@@ -169,13 +154,13 @@ export default function MushYard({ height = 300 }) {
     const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; kick(); }); io.observe(wrap);
     window.addEventListener("pointermove", onMove, { passive: true });
     canvas.addEventListener("pointerdown", onDown);
-    loadRig().then(rig => { if (dead) return; R = rig; wrap.dataset.ready = "true"; kick(); }).catch(() => { wrap.dataset.ready = "failed"; });
+    loadCast().then(rig => { if (dead) return; R = rig; wrap.dataset.ready = "true"; kick(); }).catch(() => { wrap.dataset.ready = "failed"; });
 
     return () => {
       dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       window.removeEventListener("pointermove", onMove); canvas.removeEventListener("pointerdown", onDown);
     };
-  }, [height]);
+  }, []);
 
   return <div className="mush-yard" ref={wrapRef}>
     <canvas ref={canvasRef} role="img" aria-label="Mush, animated live: he hops after your pointer, and squashes flat if you click him." />

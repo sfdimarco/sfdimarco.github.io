@@ -32,7 +32,7 @@ Added 2026-10-10 (copy rewrite):
 | `public/images/show/mook-turnaround-2020.jpg` | `SHOW-BIBLE/art/cast/2020-mook-turnaround-palette.jpg` |
 | `public/images/show/cast-lineup-ep3.jpg` | `SHOW-BIBLE/art/cast/ep03-cast-lineup-after-fixes.jpg` |
 | `public/images/show/geov-studio.jpg` | a screenshot of `/geov/` |
-| `public/mush/rig.js` | `.geo/ep03/blocks/` mm_core.js, mm_palette2020.js, mm_cast.js, mm_cast2020.js, mm_motion.js, concatenated unedited (plus a one-line `MM_SCN` stub) |
+| `public/mush/cast.js` | `.geo/ep03/blocks/` mm_core.js, mm_palette2020.js, mm_cast.js, mm_cast2020.js, mm_motion.js, plus the mm_finley, mm_puff and mm_leo blocks from `geov-25d/bench/geov/E01.geov`, concatenated unedited (plus a one-line `MM_SCN` stub) |
 
 The release step for future episodes is `docs/release-checklist.md`.
 

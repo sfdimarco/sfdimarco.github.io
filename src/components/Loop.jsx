@@ -4,11 +4,12 @@ const calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").match
 
 // A short silent clip that loops while it is on screen. Files: public/clips/<name>.mp4 and .jpg (its first picture).
 // It loads when it comes near, has its own pause button, and waits for a press when the visitor asks for less motion.
-export default function Loop({ name, alt }) {
+// `wide` names a bigger copy for big screens.
+export default function Loop({ name, wide, alt }) {
   const ref = useRef(null);
   const held = useRef(false); // the visitor pressed pause
   const [playing, setPlaying] = useState(false);
-  const src = `/clips/${name}.mp4`;
+  const [src] = useState(() => `/clips/${wide && window.innerWidth > 1000 ? wide : name}.mp4`);
   const poster = `/clips/${name}.jpg`;
 
   useEffect(() => {
