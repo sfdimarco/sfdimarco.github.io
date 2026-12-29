@@ -33,7 +33,7 @@ The shelf at the foot of every page (`src/components/Shelf.jsx`) leads to the sh
 
 The films page (`/#/films`) plays files from this site. Put the film in `public/films/` as an H.264 MP4 at 1280 × 720 with fast start, and its picture (16:9) in `public/images/films/`. Then add a record to `FILMS` in `src/content/films.js`; Home shows it too. An episode of a season goes in `SEASONS`; `up` says which episodes of Carry the One are on the site. Set `flashing: true` if the film has fast flashing pictures.
 
-GitHub refuses a file over 100 MB, and a Pages site can be up to 1 GB in all. The thirteen films of December 2026 use about 380 MB of it, so a longer list of films needs a different home, such as YouTube.
+GitHub refuses a file over 100 MB, and a Pages site can be up to 1 GB in all. The thirteen films of December 2026 use about 380 MB of it, so full HD copies go on YouTube, unlisted. Put the id of the YouTube copy in `YOUTUBE` in `src/content/films.js` and the page plays that one instead of the file.
 
 ## Add a breakdown
 
