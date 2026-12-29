@@ -35,5 +35,9 @@ export const PATREON = {
   button: "Go to Patreon",
 };
 
-// HIRE. The page stays a plain hello until `offer` is filled in: { price, length, changes, line }.
-export const HIRE = { offer: null };
+// HIRE. The page stays a plain hello while `offer` is null: { title, points: [[big, small]], note }.
+export const HIRE = { offer: {
+  title: "A small film, made for your story",
+  points: [["30 to 45 seconds", "One finished animated film."], ["One round of changes", "You watch it, you say what to fix."], ["$850", "One price for all of it."], ["Widescreen MP4", "Ready to post, or to play in a room."]],
+  note: "You hear whether your date works before you pay. Who owns the finished film is agreed in writing before work begins.",
+} };
