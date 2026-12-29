@@ -31,7 +31,9 @@ GitHub refuses a file over 100 MB, and a Pages site can be up to 1 GB in all. Th
 
 ## Add a breakdown
 
-Edit `src/content/breakdowns.js`. Add a record at the top with `slug`, `title`, `publishedAt`, `category`, `summary`, `image`, `imageAlt`, and `body` (an array of paragraph strings). Set `episodeId` to an episode’s `id` to add a related watch link. Put local artwork in `public/images/show/` and reference it as `/images/show/filename.jpg`.
+Edit `src/content/breakdowns.js`. Add a record at the top with `slug`, `title`, `publishedAt`, `category`, `summary`, `image`, `imageAlt`, and `body`. Set `episodeId` to an episode’s `id` to add a related watch link, or `film` to a film’s title to link to Films. Set `clip` to lead with a silent loop.
+
+`body` is a list of blocks: a paragraph (plain text), `{ h }` a sub-heading, `{ list }`, `{ img, alt }`, `{ clip, alt }`, `{ pair: [{ src, label }, { src, label }] }` for two pictures side by side (`tall: true` stacks them on a phone), `{ script, see, who, say }` for a line of script, `{ facts: [[number, name]] }` and `{ credits: [[who, what]] }`. New pictures go in `public/images/breakdowns/`.
 
 Articles appear in the archive, its search, and the recent posts on Home. Routes use `/#/breakdowns/your-slug`, so GitHub Pages can load shared links directly.
 
