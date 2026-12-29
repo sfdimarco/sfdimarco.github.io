@@ -23,6 +23,12 @@ The production output is `dist/`. GitHub Pages builds and deploys **pushes to `m
 
 Edit `src/content/episodes.js`. Add a record at the top of the array with a unique `id`, the YouTube `videoId`, `title`, `publishedAt` in `YYYY-MM-DD` form, and a short `description`. Array order controls the archive and Home’s latest episode. Use the upload’s actual title and date; production episode numbering may differ. The player uses the matching YouTube thumbnail. Every player has a separate direct watch link.
 
+## Add a film
+
+The films page (`/#/films`) plays files from this site. Put the film in `public/films/` as an H.264 MP4 at 1280 × 720 with fast start, and its picture (16:9) in `public/images/films/`. Then add a record to `FILMS` in `src/content/films.js`; Home shows it too. Set `flashing: true` if the film has fast flashing pictures.
+
+GitHub refuses a file over 100 MB, and a Pages site can be up to 1 GB in all. The thirteen films of December 2026 use about 380 MB of it, so a longer list of films needs a different home, such as YouTube.
+
 ## Add a breakdown
 
 Edit `src/content/breakdowns.js`. Add a record at the top with `slug`, `title`, `publishedAt`, `category`, `summary`, `image`, `imageAlt`, and `body` (an array of paragraph strings). Set `episodeId` to an episode’s `id` to add a related watch link. Put local artwork in `public/images/show/` and reference it as `/images/show/filename.jpg`.
